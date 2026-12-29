@@ -49,6 +49,7 @@ backend/app_backend/
 backend/ml_pipeline/data/processed/
 backend/ml_pipeline/data/raw/
 *.joblib
+!backend/models/technical/technical_random_forest.joblib
 *.pkl
 *.pickle
 *.h5
