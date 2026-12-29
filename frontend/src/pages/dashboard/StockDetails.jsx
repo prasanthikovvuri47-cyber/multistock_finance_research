@@ -32,6 +32,8 @@ import {
 
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
+import ThemeSelector from '../../components/ThemeSelector'
+import DynamicPriceForecast from '../../components/DynamicPriceForecast'
 
 // ======================================================
 // INTERACTIVE CANDLESTICK CHART
@@ -220,11 +222,16 @@ function StockDetails() {
   const [supervisorError, setSupervisorError] = useState('')
   const [supervisorResult, setSupervisorResult] = useState(null)
   const requestedAgent = searchParams.get('agent')
-  const validAgents = ['fundamental', 'fundamentalMl', 'technical', 'news', 'risk', 'harRv', 'supervisor']
-  const [activeAgent, setActiveAgent] = useState(validAgents.includes(requestedAgent) ? requestedAgent : 'fundamental')
+  const validAgents = ['fundamental', 'technical', 'risk', 'news', 'supervisor']
+  const normalizeRequestedAgent = (key) => {
+    if (key === 'fundamentalMl') return 'fundamental'
+    if (key === 'harRv') return 'risk'
+    return validAgents.includes(key) ? key : 'fundamental'
+  }
+  const [activeAgent, setActiveAgent] = useState(normalizeRequestedAgent(requestedAgent))
 
   useEffect(() => {
-    if (validAgents.includes(requestedAgent)) setActiveAgent(requestedAgent)
+    if (requestedAgent) setActiveAgent(normalizeRequestedAgent(requestedAgent))
   }, [requestedAgent])
 
   const fetchRiskAnalysis = async () => {
@@ -624,13 +631,16 @@ function StockDetails() {
             </div>
           </div>
 
-          <Link
-            to="/dashboard"
-            className="flex items-center gap-2 text-sm text-cyan-400 hover:text-cyan-300"
-          >
-            <ArrowLeft size={18} />
-            Dashboard
-          </Link>
+          <div className="flex items-center gap-4">
+            <ThemeSelector compact />
+            <Link
+              to="/dashboard"
+              className="flex items-center gap-2 text-sm text-cyan-400 hover:text-cyan-300"
+            >
+              <ArrowLeft size={18} />
+              Dashboard
+            </Link>
+          </div>
 
         </div>
       </header>
@@ -1110,21 +1120,26 @@ function StockDetails() {
 
         </section>
 
-        {/* Unified Agent Selector */}
+        {/* Dynamic Statistical Price Forecast */}
+        <div className="mb-8">
+          <DynamicPriceForecast symbol={analysis?.symbol || symbol} period={period} />
+        </div>
+
+        {/* Unified 5-Agent Selector */}
         <section className="bg-slate-900 border border-slate-800 rounded-xl p-5 md:p-7 mb-8">
           <div className="mb-5">
-            <h2 className="text-xl font-semibold">Multi-Agent Analysis</h2>
-            <p className="text-sm text-slate-400 mt-1">Choose an analyst to explore one focused report. Each section explains the findings in plain language.</p>
+            <h2 className="text-xl font-semibold">Five-Agent Research Workspace</h2>
+            <p className="text-sm text-slate-400 mt-1">
+              Four specialist agents coordinated by the Supervisor Agent. Fundamental ML is integrated inside Fundamental Analysis, and HAR-RV Volatility is integrated inside Risk Analysis.
+            </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {[
-              { id: 'fundamental', label: 'Fundamental', icon: BarChart3 },
-              { id: 'fundamentalMl', label: 'Fundamental ML', icon: Activity },
-              { id: 'technical', label: 'Technical', icon: Activity },
-              { id: 'news', label: 'News & Sentiment', icon: BarChart3 },
-              { id: 'risk', label: 'Risk Analysis', icon: Activity },
-              { id: 'harRv', label: 'HAR-RV Volatility', icon: BarChart3 },
-              { id: 'supervisor', label: 'Supervisor', icon: Activity },
+              { id: 'fundamental', label: '1. Fundamental (+ ML)', icon: BarChart3 },
+              { id: 'technical', label: '2. Technical', icon: Activity },
+              { id: 'risk', label: '3. Risk (+ HAR-RV)', icon: Activity },
+              { id: 'news', label: '4. News & Sentiment', icon: BarChart3 },
+              { id: 'supervisor', label: '5. Supervisor', icon: Activity },
             ].map(({ id, label, icon: Icon }) => (
               <button key={id} type="button" onClick={() => setActiveAgent(id)}
                 aria-pressed={activeAgent === id}
@@ -1143,11 +1158,11 @@ function StockDetails() {
               </button>
             </div>
           )}
-          {['fundamentalMl', 'news'].includes(activeAgent) && (
-            <p className="mt-4 text-xs text-amber-300">This agent is executed as part of Full Research. Click “Run Full Research” to load its analysis.</p>
+          {activeAgent === 'news' && (
+            <p className="mt-4 text-xs text-amber-300">News &amp; Sentiment runs automatically as part of Full Research. Click “Run Full Research” to load its latest articles and sentiment analysis.</p>
           )}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-500">Run individual agents below, or run the supervisor to generate the complete six-agent report.</p>
+            <p className="text-xs text-slate-500">Run individual specialist agents above, or run the Supervisor Agent to generate the consolidated five-agent report.</p>
             <button onClick={runSupervisingAgent} disabled={supervisorLoading || !token}
               className="flex items-center gap-2 rounded-lg bg-violet-500 px-4 py-2.5 font-semibold text-white hover:bg-violet-400 disabled:opacity-50">
               <Activity size={16} className={supervisorLoading ? 'animate-pulse' : ''} />
@@ -1504,63 +1519,152 @@ function StockDetails() {
                 </div>
 
                 {fundamentalAnalysis.peer_comparison?.status === 'available' ? (
-                  <div className="overflow-x-auto border border-slate-800 rounded-lg">
-                    <table className="w-full min-w-[760px] text-sm text-left">
-                      <thead className="bg-slate-950 text-slate-400">
-                        <tr>
-                          <th className="p-3">Company</th>
-                          <th className="p-3 text-right">Revenue Growth</th>
-                          <th className="p-3 text-right">Profit Margin</th>
-                          <th className="p-3 text-right">ROE</th>
-                          <th className="p-3 text-right">Debt/Equity</th>
-                          <th className="p-3 text-right">P/E</th>
-                          <th className="p-3 text-right">P/B</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {[
-                          {
-                            symbol: fundamentalAnalysis.symbol,
-                            company_name: `${fundamentalAnalysis.company_name || fundamentalAnalysis.symbol} (Selected)`,
-                            metrics: fundamentalAnalysis.peer_comparison.company_metrics,
-                            isCurrent: true,
-                          },
-                          ...(fundamentalAnalysis.peer_comparison.peers || []).map((peer) => ({
-                            ...peer,
-                            isCurrent: false,
-                          })),
-                        ].map((company) => (
-                          <tr
-                            key={company.symbol}
-                            className={`border-t border-slate-800 ${
-                              company.isCurrent ? 'bg-cyan-500/10' : 'bg-slate-900'
-                            }`}
-                          >
-                            <td className="p-3">
-                              <p className="font-semibold text-white">{company.company_name}</p>
-                              <p className="text-xs text-slate-500">{company.symbol}</p>
-                            </td>
-                            <td className="p-3 text-right">{formatPercent(company.metrics?.revenue_growth_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(company.metrics?.profit_margin_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(company.metrics?.return_on_equity_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(company.metrics?.debt_to_equity_percent)}</td>
-                            <td className="p-3 text-right">{company.metrics?.pe_ratio ?? 'N/A'}</td>
-                            <td className="p-3 text-right">{company.metrics?.pb_ratio ?? 'N/A'}</td>
+                  <div className="space-y-6">
+                    <div className="overflow-x-auto border border-slate-800 rounded-lg">
+                      <table className="w-full min-w-[1120px] text-xs text-left">
+                        <thead className="bg-slate-950 text-slate-400">
+                          <tr>
+                            <th className="p-3">Company</th>
+                            <th className="p-3">Period / Units</th>
+                            <th className="p-3 text-right">Revenue</th>
+                            <th className="p-3 text-right">Rev Growth</th>
+                            <th className="p-3 text-right">Net Profit</th>
+                            <th className="p-3 text-right">Margin</th>
+                            <th className="p-3 text-right">EPS</th>
+                            <th className="p-3 text-right">ROE</th>
+                            <th className="p-3 text-right">ROA</th>
+                            <th className="p-3 text-right">Debt/Equity</th>
+                            <th className="p-3 text-right">P/E</th>
+                            <th className="p-3 text-right">P/B</th>
+                            <th className="p-3 text-right">OCF</th>
+                            <th className="p-3 text-right">FCF</th>
                           </tr>
-                        ))}
-                        {fundamentalAnalysis.peer_comparison.peer_average_metrics && (
-                          <tr className="border-t border-slate-700 bg-slate-950 font-semibold">
-                            <td className="p-3 text-cyan-400">Peer Average</td>
-                            <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.revenue_growth_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.profit_margin_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.return_on_equity_percent)}</td>
-                            <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.debt_to_equity_percent)}</td>
-                            <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pe_ratio ?? 'N/A'}</td>
-                            <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pb_ratio ?? 'N/A'}</td>
-                          </tr>
-                        )}
-                      </tbody>
-                    </table>
+                        </thead>
+                        <tbody>
+                          {[
+                            {
+                              symbol: fundamentalAnalysis.symbol,
+                              company_name: `${fundamentalAnalysis.company_name || fundamentalAnalysis.symbol} (Selected)`,
+                              financial_period: fundamentalAnalysis.peer_comparison.financial_period,
+                              units: fundamentalAnalysis.currency || 'Reported',
+                              metrics: fundamentalAnalysis.peer_comparison.company_metrics,
+                              isCurrent: true,
+                            },
+                            ...(fundamentalAnalysis.peer_comparison.peers || []).map((peer) => ({
+                              ...peer,
+                              isCurrent: false,
+                            })),
+                          ].map((company) => (
+                            <tr
+                              key={company.symbol}
+                              className={`border-t border-slate-800 ${
+                                company.isCurrent ? 'bg-cyan-500/10' : 'bg-slate-900'
+                              }`}
+                            >
+                              <td className="p-3">
+                                <p className="font-semibold text-white">{company.company_name}</p>
+                                <p className="text-[11px] text-slate-500">{company.symbol}</p>
+                              </td>
+                              <td className="p-3 text-slate-300">
+                                <p>{company.financial_period || 'N/A'}</p>
+                                <p className="text-[11px] text-slate-500">
+                                  {company.units || company.currency || 'Reported'}
+                                  {company.period_note ? ` · ${company.period_note}` : ''}
+                                </p>
+                              </td>
+                              <td className="p-3 text-right">{company.metrics?.revenue != null ? formatFinancialValue(company.metrics.revenue) : 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(company.metrics?.revenue_growth_percent)}</td>
+                              <td className="p-3 text-right">{company.metrics?.net_profit != null ? formatFinancialValue(company.metrics.net_profit) : 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(company.metrics?.profit_margin_percent)}</td>
+                              <td className="p-3 text-right">{company.metrics?.eps ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(company.metrics?.return_on_equity_percent)}</td>
+                              <td className="p-3 text-right">{formatPercent(company.metrics?.return_on_assets_percent)}</td>
+                              <td className="p-3 text-right">{formatPercent(company.metrics?.debt_to_equity_percent)}</td>
+                              <td className="p-3 text-right">{company.metrics?.pe_ratio ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{company.metrics?.pb_ratio ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{company.metrics?.operating_cash_flow != null ? formatFinancialValue(company.metrics.operating_cash_flow) : 'N/A'}</td>
+                              <td className="p-3 text-right">{company.metrics?.free_cash_flow != null ? formatFinancialValue(company.metrics.free_cash_flow) : 'N/A'}</td>
+                            </tr>
+                          ))}
+                          {fundamentalAnalysis.peer_comparison.peer_average_metrics && (
+                            <tr className="border-t border-slate-700 bg-slate-950 font-semibold">
+                              <td className="p-3 text-cyan-400">Peer Average</td>
+                              <td className="p-3 text-slate-500">—</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.revenue != null ? formatFinancialValue(fundamentalAnalysis.peer_comparison.peer_average_metrics.revenue) : 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.revenue_growth_percent)}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.net_profit != null ? formatFinancialValue(fundamentalAnalysis.peer_comparison.peer_average_metrics.net_profit) : 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.profit_margin_percent)}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.eps ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.return_on_equity_percent)}</td>
+                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.return_on_assets_percent)}</td>
+                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.debt_to_equity_percent)}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pe_ratio ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pb_ratio ?? 'N/A'}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.operating_cash_flow != null ? formatFinancialValue(fundamentalAnalysis.peer_comparison.peer_average_metrics.operating_cash_flow) : 'N/A'}</td>
+                              <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.free_cash_flow != null ? formatFinancialValue(fundamentalAnalysis.peer_comparison.peer_average_metrics.free_cash_flow) : 'N/A'}</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {(() => {
+                      const peerChartRows = [
+                        {
+                          ticker: fundamentalAnalysis.symbol,
+                          pe: Number(fundamentalAnalysis.peer_comparison.company_metrics?.pe_ratio ?? 0),
+                          pb: Number(fundamentalAnalysis.peer_comparison.company_metrics?.pb_ratio ?? 0),
+                          roe: Number(fundamentalAnalysis.peer_comparison.company_metrics?.return_on_equity_percent ?? 0),
+                          margin: Number(fundamentalAnalysis.peer_comparison.company_metrics?.profit_margin_percent ?? 0),
+                          growth: Number(fundamentalAnalysis.peer_comparison.company_metrics?.revenue_growth_percent ?? 0),
+                        },
+                        ...(fundamentalAnalysis.peer_comparison.peers || []).map((peer) => ({
+                          ticker: peer.symbol,
+                          pe: Number(peer.metrics?.pe_ratio ?? 0),
+                          pb: Number(peer.metrics?.pb_ratio ?? 0),
+                          roe: Number(peer.metrics?.return_on_equity_percent ?? 0),
+                          margin: Number(peer.metrics?.profit_margin_percent ?? 0),
+                          growth: Number(peer.metrics?.revenue_growth_percent ?? 0),
+                        })),
+                      ]
+                      return (
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                              Valuation Comparison (P/E &amp; P/B)
+                            </h4>
+                            <ResponsiveContainer width="100%" height={220}>
+                              <BarChart data={peerChartRows}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                                <XAxis dataKey="ticker" tick={{ fill: 'var(--chart-text)', fontSize: 11 }} />
+                                <YAxis tick={{ fill: 'var(--chart-text)', fontSize: 11 }} />
+                                <Tooltip contentStyle={{ backgroundColor: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', color: 'var(--tooltip-text)' }} />
+                                <Legend />
+                                <Bar dataKey="pe" name="P/E" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="pb" name="P/B" fill="#a855f7" radius={[4, 4, 0, 0]} />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+                            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
+                              Profitability &amp; Growth (ROE, Margin, Rev Growth %)
+                            </h4>
+                            <ResponsiveContainer width="100%" height={220}>
+                              <BarChart data={peerChartRows}>
+                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
+                                <XAxis dataKey="ticker" tick={{ fill: 'var(--chart-text)', fontSize: 11 }} />
+                                <YAxis tick={{ fill: 'var(--chart-text)', fontSize: 11 }} />
+                                <Tooltip contentStyle={{ backgroundColor: 'var(--tooltip-bg)', borderColor: 'var(--tooltip-border)', color: 'var(--tooltip-text)' }} />
+                                <Legend />
+                                <Bar dataKey="roe" name="ROE (%)" fill="#10b981" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="margin" name="Profit Margin (%)" fill="#22d3ee" radius={[4, 4, 0, 0]} />
+                                <Bar dataKey="growth" name="Rev Growth (%)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                              </BarChart>
+                            </ResponsiveContainer>
+                          </div>
+                        </div>
+                      )
+                    })()}
                   </div>
                 ) : (
                   <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-4 text-sm text-slate-300">
@@ -1719,8 +1823,8 @@ function StockDetails() {
         </>
         )}
 
-        {/* HAR-RV Volatility Agent */}
-        {activeAgent === 'harRv' && (
+        {/* Integrated HAR-RV Volatility Section inside Risk Analysis */}
+        {activeAgent === 'risk' && (
           <section className="mb-8 rounded-2xl border border-slate-800 bg-slate-900 p-5 md:p-7">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -1778,9 +1882,9 @@ function StockDetails() {
                       ))}
                     </div>
                   </div>
-                  <p className="mt-4 text-xs leading-5 text-amber-300">
-                    Important: {rv.note || 'Volatility is not a directional price forecast. This model uses daily close-to-close returns, not intraday realized volatility.'}
-                  </p>
+                  <div className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-5 text-amber-200">
+                    <strong className="text-amber-300">DISCLAIMER:</strong> Future stock prices and volatility forecasts displayed here are model-generated predictions, not actual market prices. These estimates are uncertain and are not guaranteed. Actual market prices may differ significantly. ({rv.note || 'Volatility is not a directional price forecast.'})
+                  </div>
                 </div>
               ) : (
                 <div className="mt-6 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-6 text-center">
@@ -1797,8 +1901,8 @@ function StockDetails() {
         <section id="supervisor-report" className={`bg-slate-900 border border-slate-800 rounded-xl p-5 md:p-7 mb-8 ${activeAgent === 'supervisor' ? 'ring-1 ring-violet-400' : ''}`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h2 className="text-xl font-semibold">Unified Multi-Agent Research</h2>
-              <p className="text-sm text-slate-400 mt-1">A coordinated view of Fundamental, Fundamental ML, Technical, News & Sentiment, Risk, and HAR-RV Volatility agents.</p>
+              <h2 className="text-xl font-semibold">Five-Agent Consolidated Research</h2>
+              <p className="text-sm text-slate-400 mt-1">A coordinated view from the Supervisor Agent combining Fundamental (incl. ML &amp; Price Forecast), Technical, Risk (incl. HAR-RV Volatility), and News &amp; Sentiment agents.</p>
             </div>
             <button onClick={runSupervisingAgent} disabled={supervisorLoading || !token}
               className="flex items-center gap-2 bg-violet-500 text-white px-4 py-2.5 rounded-lg font-semibold hover:bg-violet-400 disabled:opacity-50">
@@ -1873,18 +1977,13 @@ function StockDetails() {
                     </div>
                   </> : <p className="text-sm text-slate-400">Fundamental analysis unavailable.</p>}
                 </div>
-                  </>
-                )}
-
-                {activeAgent === 'fundamentalMl' && (
-                  <>
-                <div className="rounded-lg bg-slate-950 border border-slate-800 p-5">
-                  <h3 className="font-semibold text-violet-300 mb-3">2. Fundamental ML Analysis</h3>
+                <div className="rounded-lg bg-slate-950 border border-slate-800 p-5 mt-4">
+                  <h3 className="font-semibold text-violet-300 mb-3">1B. Fundamental ML Strength Prediction (Integrated)</h3>
                   {Object.keys(fundamentalMl).length ? <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-                    {metric('Status', fundamentalMl.status)}{metric('Prediction', fundamentalMl.prediction ?? fundamentalMl.predicted_class ?? fundamentalMl.label)}{metric('Confidence', fundamentalMl.confidence ?? fundamentalMl.confidence_score)}{metric('Model', fundamentalMl.model_name ?? fundamentalMl.model)}
+                    {metric('Status', fundamentalMl.status)}{metric('Prediction', fundamentalMl.prediction?.category ?? fundamentalMl.prediction ?? fundamentalMl.predicted_class ?? fundamentalMl.label)}{metric('Class Probability', fundamentalMl.confidence ?? fundamentalMl.confidence_score)}{metric('Model', fundamentalMl.model_information?.model_name ?? fundamentalMl.model_name ?? fundamentalMl.model)}
                     {fundamentalMl.reason && <p className="sm:col-span-2 text-sm text-amber-300">{String(fundamentalMl.reason)}</p>}
                   </div> : <p className="text-sm text-slate-400">No supplemental fundamental ML result was returned.</p>}
-                  <p className="text-xs text-slate-500 mt-3">ML output is supplemental and is not a guaranteed forecast.</p>
+                  <p className="text-xs text-slate-500 mt-3">Note: Fundamental Strength Classification is distinct from ML Stock Price Forecasting. Class probability reflects confidence, not historical accuracy.</p>
                 </div>
                   </>
                 )}

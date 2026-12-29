@@ -28,6 +28,9 @@ from app.services.technical_analysis_service import (
 from app.services.risk_analysis_service import (
     run_risk_analysis
 )
+from app.services.price_forecast_ml_service import (
+    run_ml_price_forecast
+)
 
 
 router = APIRouter(
@@ -379,6 +382,12 @@ def get_stock_forecast(
             "expected_growth_percent": round(expected_growth, 2),
             "historical_data": historical_records,
             "forecast_data": forecast_records,
+            "historical_range": {
+                "start_date": historical_records[0]["date"] if historical_records else None,
+                "end_date": historical_records[-1]["date"] if historical_records else None,
+                "observations": len(close),
+            },
+            "generated_at": datetime.now(timezone.utc).isoformat(),
             "forecast_method": "Historical log-return drift and volatility",
             "confidence_level": "95% statistical interval",
             "disclaimer": (
@@ -396,6 +405,31 @@ def get_stock_forecast(
         raise HTTPException(
             status_code=500,
             detail=f"Stock forecast failed: {str(error)}"
+        )
+
+
+# ==========================================================
+# 7B. ML STOCK PRICE FORECAST (7, 10, 15 TRADING DAYS)
+# ==========================================================
+
+@router.get("/{symbol}/ml-price-forecast")
+def get_ml_stock_price_forecast(
+    symbol: str,
+    horizon: int = Query(default=7),
+    period: str = Query(default="2y")
+):
+    try:
+        return run_ml_price_forecast(
+            symbol=symbol,
+            horizon=horizon,
+            period=period,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+    except Exception as error:
+        raise HTTPException(
+            status_code=500,
+            detail=f"ML price forecast failed: {str(error)}"
         )
 
 

@@ -480,6 +480,7 @@ def _normalize_risk(raw: Any, status: str, reason: str | None) -> dict[str, Any]
             "maximum_drawdown_percent": _num(rm.get("maximum_drawdown_percent")),
             "current_drawdown_percent": _num(rm.get("current_drawdown_percent")),
             "daily_var_95_percent": _num(rm.get("daily_var_95_percent")),
+            "cvar_95_percent": _num(rm.get("cvar_95_percent")) or _num(_as_dict(d.get("value_at_risk")).get("cvar_95_percent")),
             "beta": _num(rm.get("beta")),
             "rolling_20d_volatility_percent": _num(rm.get("rolling_20_day_volatility_percent")),
             "rolling_60d_volatility_percent": _num(rm.get("rolling_60_day_volatility_percent")),
@@ -497,6 +498,10 @@ def _normalize_risk(raw: Any, status: str, reason: str | None) -> dict[str, Any]
         "sector_risks": _as_dict(d.get("sector_risks")),
         "alternative_scenarios": _as_dict(d.get("alternative_scenarios")),
         "drawdown_history": _as_list(d.get("drawdown_history"))[-180:],
+        "rolling_volatility_history": _as_list(d.get("rolling_volatility_history"))[-180:],
+        "returns_history": _as_list(d.get("returns_history"))[-180:],
+        "return_distribution": _as_list(d.get("return_distribution")),
+        "benchmark_comparison": _as_list(d.get("benchmark_comparison"))[-180:],
         "risk_summary": summary_lines,
         "data_quality": _as_dict(d.get("data_quality")),
         "limitations": [str(x) for x in _as_list(d.get("uncertainty_and_limitations"))],
@@ -668,14 +673,24 @@ def normalize_research_task(task: Any) -> dict[str, Any]:
     if (risk.get("classification") or {}).get("level"):
         key_risks.append(f"Historical risk classification: {risk['classification']['level']}.")
 
+    # Embed Fundamental ML inside Fundamental and HAR-RV inside Risk for the 5-agent architecture
+    # while preserving top-level keys for legacy 6-agent compatibility.
+    fund["ml_prediction"] = ml
+    risk["har_rv_volatility"] = har
+
+    specialist_keys = ("fundamental", "technical", "risk", "news")
+    completed_specialists = sum(
+        1 for k in specialist_keys if normalized_agents[k]["status"] == "Completed"
+    )
+
     if legacy_summary and completed_count == 0:
         overall_conclusion = (
-            f"This is a legacy research record for {ticker}. Detailed six-agent structured outputs were not "
+            f"This is a legacy research record for {ticker}. Detailed structured outputs were not "
             "stored in this record; re-run research to populate full multi-agent analytics."
         )
     else:
         overall_conclusion = (
-            f"Completed {completed_count} of 6 specialist research agents for {company_name} ({ticker}). "
+            f"Supervisor consolidated {completed_specialists} of 4 specialist agents (5-agent architecture) for {company_name} ({ticker}). "
             f"Fundamental outlook: {fund['status']}; Technical trend: {tech.get('trend_direction') or tech['status']}; "
             f"News sentiment: {news.get('overall_sentiment') or news['status']}; "
             f"Risk level: {(risk.get('classification') or {}).get('level') or risk['status']}."
@@ -719,6 +734,9 @@ def normalize_research_task(task: Any) -> dict[str, Any]:
             "har_rv_outlook": har.get("interpretation"),
             "completed_agent_count": completed_count,
             "total_agent_count": 6,
+            "completed_specialist_count": completed_specialists,
+            "total_specialist_count": 4,
+            "architecture": "five_agent",
             "legacy_summary": legacy_summary if legacy_summary else None,
         },
         "agents": normalized_agents,

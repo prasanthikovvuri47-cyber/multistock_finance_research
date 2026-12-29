@@ -3,17 +3,17 @@ import { useParams, Link } from 'react-router-dom'
 import api from '../services/api'
 import { Activity, BrainCircuit, Newspaper, ShieldAlert, Gauge, Play, ArrowLeft, RefreshCw } from 'lucide-react'
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts'
+import ThemeSelector from '../components/ThemeSelector'
 import './Agents.css'
 
 const AGENTS = [
-  { id: 'fundamental', title: 'Fundamental analysis', path: 'fundamental', icon: Activity, desc: 'Financial performance, profitability, leverage and valuation.' },
-  { id: 'fundamental-ml', title: 'Fundamental ML', path: 'fundamental-ml', icon: BrainCircuit, desc: 'Model-based assessment using the trained fundamental model.' },
-  { id: 'technical', title: 'Technical analysis', path: 'technical', icon: Gauge, desc: 'Price history, SMA, EMA, RSI, MACD and volatility.' },
-  { id: 'news', title: 'News & sentiment', path: 'news', icon: Newspaper, desc: 'Retrieved news, publication dates and VADER sentiment.' },
-  { id: 'risk', title: 'Risk analysis', path: 'risk', icon: ShieldAlert, desc: 'Drawdown, volatility, financial risks and uncertainty.' },
-  { id: 'har-rv', title: 'HAR-RV volatility', path: 'har-rv', icon: Gauge, desc: 'Five-day realized-variance forecast, when a compatible model is available.' },
+  { id: 'fundamental', title: '1. Fundamental Analysis (+ ML)', path: 'fundamental', icon: Activity, desc: 'Financial performance, profitability, valuation, peer comparison, and integrated ML strength prediction.' },
+  { id: 'technical', title: '2. Technical Analysis', path: 'technical', icon: Gauge, desc: 'Price history, SMA, EMA, RSI, MACD, volume, and volatility.' },
+  { id: 'risk', title: '3. Risk Analysis (+ HAR-RV)', path: 'risk', icon: ShieldAlert, desc: 'Drawdown, volatility, VaR/CVaR, beta, and integrated HAR-RV forecast.' },
+  { id: 'news', title: '4. News & Sentiment', path: 'news', icon: Newspaper, desc: 'Retrieved news, publication dates, and VADER sentiment.' },
+  { id: 'supervisor', title: '5. Supervisor Agent', path: 'supervisor', icon: BrainCircuit, desc: 'Coordinates all four specialists and produces the consolidated five-agent report.' },
 ]
-const pretty = (v) => typeof v === 'number' ? (Number.isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: 3 }) : '—') : v == null ? '—' : typeof v === 'object' ? JSON.stringify(v, null, 2) : String(v)
+const pretty = (v) => typeof v === 'number' ? (Number.isFinite(v) ? v.toLocaleString(undefined, { maximumFractionDigits: 3 }) : '—') : v == null ? '—' : typeof v === 'object' ? Object.entries(v).slice(0, 4).map(([k, val]) => `${k.replace(/_/g, ' ')}: ${val ?? '—'}`).join(' · ') : String(v)
 function statusOf(data) {
   if (!data) return 'Not run'
   if (data.status === 'unavailable') return 'Unavailable'
@@ -48,8 +48,8 @@ export default function Agents() {
   const priceRows = useMemo(() => (data?.historical_data || []).filter(x => x.Close != null).slice(-120), [data])
   const statusClass = (s) => s === 'Completed' ? 'ok' : s === 'Failed' ? 'bad' : s === 'Unavailable' ? 'warn' : 'muted'
   return <main className="agents-page">
-    <header className="agents-header"><div><Link to="/dashboard" className="back-link"><ArrowLeft size={16}/> Dashboard</Link><h1>Research agents</h1><p>Run each specialist independently and inspect its source output.</p></div>
-      <div className="agent-controls"><input value={ticker} onChange={e=>setTicker(e.target.value)} aria-label="Ticker symbol" placeholder="Ticker e.g. INFY.NS"/><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="6mo">6 months</option><option value="1y">1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select><button className="run-all" disabled={!!busy || !ticker.trim()} onClick={runAll}><Play size={15}/> Run all agents</button></div>
+    <header className="agents-header"><div><Link to="/dashboard" className="back-link"><ArrowLeft size={16}/> Dashboard</Link><h1>Five-Agent Research Console</h1><p>Run each specialist independently or trigger the Supervisor Agent for the full consolidated report.</p></div>
+      <div className="agent-controls"><ThemeSelector compact /><input value={ticker} onChange={e=>setTicker(e.target.value)} aria-label="Ticker symbol" placeholder="Ticker e.g. INFY.NS"/><select value={period} onChange={e=>setPeriod(e.target.value)}><option value="6mo">6 months</option><option value="1y">1 year</option><option value="2y">2 years</option><option value="5y">5 years</option></select><button className="run-all" disabled={!!busy || !ticker.trim()} onClick={runAll}><Play size={15}/> Run all agents</button></div>
     </header>
     {error && <div className="agent-error">{error}</div>}
     <section className="agent-grid">{AGENTS.map(a=>{const Icon=a.icon;const s=statusOf(results[a.id]);return <button key={a.id} className={`agent-card ${active===a.id?'selected':''}`} onClick={()=>setActive(a.id)}><div className="agent-card-top"><span className="agent-icon"><Icon size={19}/></span><span className={`agent-status ${statusClass(s)}`}>{busy===a.id?'Running…':s}</span></div><h3>{a.title}</h3><p>{a.desc}</p><span className="agent-open">Inspect result →</span><button className="agent-run" disabled={!!busy || !ticker.trim()} onClick={e=>{e.stopPropagation();run(a)}}>{busy===a.id?<RefreshCw className="spin" size={14}/>:<Play size={14}/>} Run</button></button>})}</section>

@@ -192,6 +192,7 @@ def render_professional_markdown(
         f"- **Market / Exchange:** {hdr['market']}",
         f"- **Period:** {hdr['requested_period']}",
         f"- **Status:** {hdr['status']}",
+        f"- **Architecture:** Five-Agent (Supervisor + 4 Specialist Agents)",
         f"- **Generated:** {hdr['generated_at']}",
         "",
     ]
@@ -218,21 +219,52 @@ def render_professional_markdown(
         if ov.get("business_description"):
             lines.extend([ov["business_description"], ""])
 
-    for key in ("fundamental", "fundamental_ml", "technical", "news", "risk", "har_rv"):
+    md_sections = [
+        ("fundamental", "1. Fundamental Analysis"),
+        ("fundamental_ml", "1B. Fundamental ML Strength Prediction (Integrated in Fundamental Analysis)"),
+        ("technical", "2. Technical Analysis"),
+        ("risk", "3. Risk Analysis"),
+        ("har_rv", "3B. HAR-RV Volatility Forecast (Integrated in Risk Analysis)"),
+        ("news", "4. News & Sentiment Analysis"),
+    ]
+    for key, heading in md_sections:
         if key not in active:
             continue
         ag = agents[key]
         lines.extend([
-            f"## {ag['title']} ({ag['status']})",
+            f"## {heading} ({ag['status']})",
             "",
             ag.get("interpretation") or "Data unavailable.",
             "",
         ])
         if ag.get("reason") and ag["status"] != "Completed":
             lines.extend([f"- **Note:** {ag['reason']}", ""])
+        if key == "fundamental":
+            peers = (ag.get("peer_comparison") or {}).get("peers") or []
+            if peers:
+                lines.extend([
+                    "### Peer Comparison",
+                    "",
+                    "| Ticker | Period | Rev Growth | Margin | ROE | P/E | P/B |",
+                    "| --- | --- | ---: | ---: | ---: | ---: | ---: |",
+                ])
+                for p in peers:
+                    pm = p.get("metrics") or p
+                    lines.append(
+                        f"| {p.get('symbol') or p.get('ticker')} | {_fmt_plain(p.get('financial_period'))} "
+                        f"| {_fmt_num(pm.get('revenue_growth_percent'), '%')} | {_fmt_num(pm.get('profit_margin_percent'), '%')} "
+                        f"| {_fmt_num(pm.get('return_on_equity_percent'), '%')} | {_fmt_num(pm.get('pe_ratio'))} "
+                        f"| {_fmt_num(pm.get('pb_ratio'))} |"
+                    )
+                lines.append("")
+        if key == "har_rv":
+            lines.extend([
+                "> **DISCLAIMER:** Future stock prices and volatility forecasts displayed in this report are model-generated predictions, not actual market prices. These estimates are uncertain and are not guaranteed. Actual market prices may differ significantly.",
+                "",
+            ])
 
     if "conclusion" in active:
-        lines.extend(["## Consolidated Research Conclusion", ""])
+        lines.extend(["## 5. Supervisor Consolidated Research Conclusion", ""])
         if cc["positive_factors"]:
             lines.append("### Positive Factors")
             lines.extend([f"- {item}" for item in cc["positive_factors"]] + [""])
@@ -391,12 +423,34 @@ def render_professional_pdf(
             ]
             story.append(_styled_table(f_rows, [40 * mm, 47 * mm, 40 * mm, 48 * mm]))
 
+        peers = (f_ag.get("peer_comparison") or {}).get("peers") or []
+        if peers:
+            story.append(Spacer(1, 8))
+            story.append(_p("Peer Comparison (Yahoo Finance)", styles["H2"]))
+            p_rows = [["Ticker", "Period / Units", "Rev Growth", "Margin", "ROE", "P/E", "P/B"]]
+            for p in peers[:5]:
+                pm = p.get("metrics") or p
+                p_rows.append([
+                    _fmt_plain(p.get("symbol") or p.get("ticker")),
+                    f"{_fmt_plain(p.get('financial_period'))[:10]} ({_fmt_plain(p.get('units') or p.get('currency'))})",
+                    _fmt_num(pm.get("revenue_growth_percent"), "%"),
+                    _fmt_num(pm.get("profit_margin_percent"), "%"),
+                    _fmt_num(pm.get("return_on_equity_percent"), "%"),
+                    _fmt_num(pm.get("pe_ratio")),
+                    _fmt_num(pm.get("pb_ratio")),
+                ])
+            story.append(_styled_table(p_rows, [24 * mm, 35 * mm, 24 * mm, 22 * mm, 22 * mm, 24 * mm, 24 * mm]))
+
     # E. FUNDAMENTAL ML
     if "fundamental_ml" in active:
-        story.append(Spacer(1, 12))
+        story.append(Spacer(1, 10))
         ml_ag = agents["fundamental_ml"]
-        story.append(_p(f"2. {ml_ag['title']}  [{ml_ag['status']}]", styles["H1"]))
+        story.append(_p(f"1B. {ml_ag['title']} (Integrated in Fundamental Analysis)  [{ml_ag['status']}]", styles["H2"]))
         story.append(_p(ml_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
+        story.append(_p(
+            "Note: Class probability reflects model confidence for this company; reported accuracy and Macro-F1 reflect historical test-set performance.",
+            styles["Muted"],
+        ))
         if ml_ag["status"] == "Completed":
             mm_metrics = ml_ag.get("metrics") or {}
             ml_rows = [
@@ -421,7 +475,7 @@ def render_professional_pdf(
     if "technical" in active:
         story.append(PageBreak())
         t_ag = agents["technical"]
-        story.append(_p(f"3. {t_ag['title']}  [{t_ag['status']}]", styles["H1"]))
+        story.append(_p(f"2. {t_ag['title']}  [{t_ag['status']}]", styles["H1"]))
         story.append(_p(t_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
         ti = t_ag.get("indicators") or {}
         if ti:
@@ -440,9 +494,54 @@ def render_professional_pdf(
                 story.append(Spacer(1, 8))
                 story.append(chart)
 
+    # H. RISK & I. HAR-RV (Integrated under 3. Risk Analysis)
+    if "risk" in active:
+        story.append(PageBreak())
+        r_ag = agents["risk"]
+        story.append(_p(f"3. {r_ag['title']}  [{r_ag['status']}]", styles["H1"]))
+        story.append(_p(r_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
+        rm = r_ag.get("metrics") or {}
+        rc = r_ag.get("classification") or {}
+        if rm:
+            r_rows = [
+                ["Risk Metric", "Value", "Risk Metric", "Value"],
+                ["Annualized Volatility", _fmt_num(rm.get("annualized_volatility_percent"), "%"), "Max Drawdown", _fmt_num(rm.get("maximum_drawdown_percent"), "%")],
+                ["Daily VaR (95%)", _fmt_num(rm.get("daily_var_95_percent"), "%"), "CVaR (95%)", _fmt_num(rm.get("cvar_95_percent"), "%")],
+                ["Beta", _fmt_num(rm.get("beta")), "Risk Category", _fmt_plain(rc.get("level"))],
+            ]
+            story.append(_styled_table(r_rows, [42 * mm, 45 * mm, 42 * mm, 46 * mm]))
+            dd_vals = [float(x["drawdown_percent"]) for x in (r_ag.get("drawdown_history") or []) if isinstance(x, dict) and x.get("drawdown_percent") is not None]
+            chart = _make_line_chart("Historical Drawdown (%)", dd_vals[-120:], colors.HexColor("#EF4444"))
+            if chart:
+                story.append(Spacer(1, 8))
+                story.append(chart)
+
+    if "har_rv" in active:
+        story.append(Spacer(1, 10))
+        h_ag = agents["har_rv"]
+        story.append(_p(f"3B. {h_ag['title']} (Integrated Volatility Forecast)  [{h_ag['status']}]", styles["H2"]))
+        story.append(_p(h_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
+        story.append(_p(
+            "DISCLAIMER: Future stock prices and volatility forecasts displayed in this report are model-generated "
+            "predictions, not actual market prices. These estimates are uncertain and are not guaranteed. "
+            "Actual market prices may differ significantly.",
+            styles["Muted"],
+        ))
+        if h_ag["status"] == "Completed":
+            hf = h_ag.get("features") or {}
+            h_rows = [
+                ["HAR-RV Metric", "Value"],
+                ["Annualized Volatility Forecast", _fmt_num(h_ag.get("annualized_volatility_percent"), "%")],
+                ["Forecast Daily Variance Avg", _fmt_num(h_ag.get("forecast_daily_variance_average"), "", 6)],
+                ["Daily RV Feature", _fmt_num(hf.get("rv_daily"), "", 6)],
+                ["Weekly RV Feature", _fmt_num(hf.get("rv_weekly"), "", 6)],
+                ["Monthly RV Feature", _fmt_num(hf.get("rv_monthly"), "", 6)],
+            ]
+            story.append(_styled_table(h_rows, [65 * mm, 110 * mm]))
+
     # G. NEWS & SENTIMENT
     if "news" in active:
-        story.append(Spacer(1, 12))
+        story.append(PageBreak())
         n_ag = agents["news"]
         story.append(_p(f"4. {n_ag['title']}  [{n_ag['status']}]", styles["H1"]))
         story.append(_p(n_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
@@ -461,51 +560,12 @@ def render_professional_pdf(
             if len(n_rows) > 1:
                 story.append(_styled_table(n_rows, [85 * mm, 32 * mm, 34 * mm, 24 * mm]))
 
-    # H. RISK & I. HAR-RV
-    if "risk" in active:
-        story.append(PageBreak())
-        r_ag = agents["risk"]
-        story.append(_p(f"5. {r_ag['title']}  [{r_ag['status']}]", styles["H1"]))
-        story.append(_p(r_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
-        rm = r_ag.get("metrics") or {}
-        rc = r_ag.get("classification") or {}
-        if rm:
-            r_rows = [
-                ["Risk Metric", "Value", "Risk Metric", "Value"],
-                ["Annualized Volatility", _fmt_num(rm.get("annualized_volatility_percent"), "%"), "Max Drawdown", _fmt_num(rm.get("maximum_drawdown_percent"), "%")],
-                ["Daily VaR (95%)", _fmt_num(rm.get("daily_var_95_percent"), "%"), "Beta", _fmt_num(rm.get("beta"))],
-                ["Risk Category", _fmt_plain(rc.get("level")), "Composite Score", _fmt_num(rc.get("composite_score"))],
-            ]
-            story.append(_styled_table(r_rows, [42 * mm, 45 * mm, 42 * mm, 46 * mm]))
-            dd_vals = [float(x["drawdown_percent"]) for x in (r_ag.get("drawdown_history") or []) if isinstance(x, dict) and x.get("drawdown_percent") is not None]
-            chart = _make_line_chart("Historical Drawdown (%)", dd_vals[-120:], colors.HexColor("#EF4444"))
-            if chart:
-                story.append(Spacer(1, 8))
-                story.append(chart)
-
-    if "har_rv" in active:
-        story.append(Spacer(1, 12))
-        h_ag = agents["har_rv"]
-        story.append(_p(f"6. {h_ag['title']}  [{h_ag['status']}]", styles["H1"]))
-        story.append(_p(h_ag.get("interpretation") or "Data unavailable.", styles["Body"]))
-        if h_ag["status"] == "Completed":
-            hf = h_ag.get("features") or {}
-            h_rows = [
-                ["HAR-RV Metric", "Value"],
-                ["Annualized Volatility Forecast", _fmt_num(h_ag.get("annualized_volatility_percent"), "%")],
-                ["Forecast Daily Variance Avg", _fmt_num(h_ag.get("forecast_daily_variance_average"), "", 6)],
-                ["Daily RV Feature", _fmt_num(hf.get("rv_daily"), "", 6)],
-                ["Weekly RV Feature", _fmt_num(hf.get("rv_weekly"), "", 6)],
-                ["Monthly RV Feature", _fmt_num(hf.get("rv_monthly"), "", 6)],
-            ]
-            story.append(_styled_table(h_rows, [65 * mm, 110 * mm]))
-
     # J. CONSOLIDATED CONCLUSION & K. DATA QUALITY
     if "conclusion" in active or "data_quality" in active:
         story.append(PageBreak())
 
     if "conclusion" in active:
-        story.append(_p("Consolidated Research Conclusion", styles["H1"]))
+        story.append(_p("5. Supervisor Consolidated Research Conclusion", styles["H1"]))
         story.append(_p(cc["overall_assessment"], styles["Body"]))
 
         for heading, items in [

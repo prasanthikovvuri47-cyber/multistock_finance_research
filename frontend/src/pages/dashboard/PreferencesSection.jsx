@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Settings, Save } from 'lucide-react'
 import api from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
+import ThemeSelector from '../../components/ThemeSelector'
 
 const markets = ['NSE', 'BSE', 'NASDAQ', 'NYSE']
 
@@ -101,19 +102,22 @@ function PreferencesSection() {
       id="preferences"
       className="bg-slate-900 border border-slate-800 rounded-xl p-6 md:p-8 mt-8"
     >
-      <div className="flex items-center gap-3 mb-6">
-        <div className="p-3 rounded-lg bg-cyan-500/10">
-          <Settings className="text-cyan-400" size={23} />
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <div className="flex items-center gap-3">
+          <div className="p-3 rounded-lg bg-cyan-500/10">
+            <Settings className="text-cyan-400" size={23} />
+          </div>
 
-        <div>
-          <h2 className="text-xl font-semibold">
-            User Preferences
-          </h2>
-          <p className="text-sm text-slate-400">
-            Customize your preferred stock market and analysis period.
-          </p>
+          <div>
+            <h2 className="text-xl font-semibold">
+              User Preferences
+            </h2>
+            <p className="text-sm text-slate-400">
+              Customize your preferred stock market, analysis period, and appearance theme.
+            </p>
+          </div>
         </div>
+        <ThemeSelector />
       </div>
 
       {loading ? (

@@ -83,3 +83,30 @@ export const AGENT_LIST = [
     shortDesc: 'Realized variance components (daily, weekly, monthly) and 5-day forecast.',
   },
 ]
+
+export const FIVE_AGENT_LIST = [
+  {
+    key: 'fundamental',
+    routeSlug: 'fundamental',
+    title: 'Fundamental Analysis',
+    shortDesc: 'Financials, ML strength prediction, ML price forecast, and peer comparison.',
+  },
+  {
+    key: 'technical',
+    routeSlug: 'technical',
+    title: 'Technical Analysis',
+    shortDesc: 'Price action, moving averages, RSI, MACD, volume, and trading signals.',
+  },
+  {
+    key: 'risk',
+    routeSlug: 'risk',
+    title: 'Risk Analysis',
+    shortDesc: 'Volatility, drawdown, VaR/CVaR, beta, and integrated HAR-RV forecasts.',
+  },
+  {
+    key: 'news',
+    routeSlug: 'news',
+    title: 'News & Sentiment',
+    shortDesc: 'Latest market headlines, source attribution, and VADER sentiment scores.',
+  },
+]

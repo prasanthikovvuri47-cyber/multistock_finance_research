@@ -14,15 +14,18 @@ import {
   BarChart3,
   UserCircle,
   ArrowUpRight,
-  Brain,
   CandlestickChart,
   Newspaper,
   ShieldCheck,
   Network,
+  Download,
+  FileText,
+  RefreshCw,
 } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
+import ThemeSelector from '../../components/ThemeSelector'
 import PreferencesSection from './PreferencesSection'
 import StockComparison from './StockComparison'
 
@@ -52,35 +55,40 @@ function Dashboard() {
   const [researchHistory, setResearchHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(true)
   const [historyError, setHistoryError] = useState('')
+  const [showAllWatchlist, setShowAllWatchlist] = useState(false)
+  const [showAllHistory, setShowAllHistory] = useState(false)
+  const [downloadingKey, setDownloadingKey] = useState('')
+  const [historyDownloadError, setHistoryDownloadError] = useState('')
+
+  const loadWatchlist = async () => {
+    try {
+      setWatchlistLoading(true)
+      setWatchlistError('')
+      let response
+      try {
+        response = await api.get('/watchlist/enriched', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      } catch {
+        response = await api.get('/watchlist/', {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+      }
+      setWatchlist(Array.isArray(response.data) ? response.data : [])
+    } catch (error) {
+      console.error('Watchlist error:', error)
+      setWatchlistError(
+        error.response?.data?.detail || 'Unable to load watchlist.'
+      )
+    } finally {
+      setWatchlistLoading(false)
+    }
+  }
 
   // Fetch Watchlist
   useEffect(() => {
-    const fetchWatchlist = async () => {
-      try {
-        setWatchlistLoading(true)
-        setWatchlistError('')
-
-        const response = await api.get('/watchlist/', {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        })
-
-        setWatchlist(
-          Array.isArray(response.data) ? response.data : []
-        )
-      } catch (error) {
-        console.error('Watchlist error:', error)
-        setWatchlistError(
-          error.response?.data?.detail || 'Unable to load watchlist.'
-        )
-      } finally {
-        setWatchlistLoading(false)
-      }
-    }
-
     if (token) {
-      fetchWatchlist()
+      loadWatchlist()
     } else {
       setWatchlistLoading(false)
     }
@@ -201,15 +209,7 @@ function Dashboard() {
         },
       })
 
-      const response = await api.get('/watchlist/', {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      })
-
-      setWatchlist(
-        Array.isArray(response.data) ? response.data : []
-      )
+      await loadWatchlist()
 
       setStockTicker('')
       setStockActionMessage(`${ticker} added to your watchlist.`)
@@ -385,6 +385,62 @@ function Dashboard() {
     return getStockDetailsPath(ticker)
   }
 
+  const getTaskSummary = (task) => {
+    const r = task?.report
+    if (!r || typeof r !== 'object') return null
+    const raw =
+      r.executive_summary ||
+      r.summary ||
+      r.consolidated_conclusion?.summary ||
+      r.fundamental_analysis?.company_name
+    if (typeof raw === 'string' && raw.trim()) {
+      return raw.trim().length > 140 ? `${raw.trim().slice(0, 140)}…` : raw.trim()
+    }
+    return null
+  }
+
+  const getTaskCompanyName = (task) => {
+    const r = task?.report
+    if (!r || typeof r !== 'object') return null
+    return (
+      r.company_name ||
+      r.header?.company_name ||
+      r.fundamental_analysis?.company_name ||
+      r.fundamental_analysis?.profile?.company_name ||
+      null
+    )
+  }
+
+  const handleHistoryDownload = async (task, format) => {
+    const key = `${task.task_id}-${format}`
+    try {
+      setDownloadingKey(key)
+      setHistoryDownloadError('')
+      const response = await api.get(`/research/${task.task_id}/report/download`, {
+        params: { format, selection: 'full' },
+        responseType: 'blob',
+      })
+      const blob = new Blob([response.data], {
+        type: format === 'pdf' ? 'application/pdf' : 'text/markdown; charset=utf-8',
+      })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      const slug = (task.ticker || 'stock').replace(/[^a-zA-Z0-9._-]/g, '_')
+      a.href = url
+      a.download = `research-${slug}-${task.task_id}.${format}`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      setHistoryDownloadError(
+        err.response?.data?.detail || `Unable to download ${format.toUpperCase()} for task #${task.task_id}.`
+      )
+    } finally {
+      setDownloadingKey('')
+    }
+  }
+
   // Sidebar menu
   const menuItems = [
     {
@@ -409,10 +465,9 @@ function Dashboard() {
       href: '#history',
     },
     { name: 'Fundamental Analysis', icon: BarChart3, agent: 'fundamental' },
-    { name: 'Fundamental ML', icon: Brain, agent: 'fundamentalMl' },
     { name: 'Technical Analysis', icon: CandlestickChart, agent: 'technical' },
-    { name: 'News & Sentiment', icon: Newspaper, agent: 'news' },
     { name: 'Risk Analysis', icon: ShieldCheck, agent: 'risk' },
+    { name: 'News & Sentiment', icon: Newspaper, agent: 'news' },
     { name: 'Supervisor Agent', icon: Network, agent: 'supervisor' },
     {
       name: 'Preferences',
@@ -545,7 +600,9 @@ function Dashboard() {
             <h2 className="text-lg font-semibold">Dashboard</h2>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 md:gap-4">
+            <ThemeSelector compact />
+
             <button
               type="button"
               aria-label="Notifications"
@@ -779,78 +836,145 @@ function Dashboard() {
           </section>
 
           {/* Watchlist and Research History */}
-          <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <section className="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
             {/* Watchlist */}
             <div
               id="watchlist"
-              className="bg-slate-900 border border-slate-800 rounded-xl p-6"
+              className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col"
             >
-              <div className="flex justify-between items-center mb-5">
-                <h2 className="font-semibold text-lg">
-                  My Watchlist
-                </h2>
-
-                <Bookmark className="text-cyan-400" size={20} />
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <Bookmark className="text-cyan-400" size={20} />
+                  <div>
+                    <h2 className="font-semibold text-lg">My Watchlist</h2>
+                    <p className="text-xs text-slate-400">
+                      {watchlist.length} saved {watchlist.length === 1 ? 'stock' : 'stocks'}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={loadWatchlist}
+                    disabled={watchlistLoading}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-300 hover:bg-slate-800 disabled:opacity-50 transition"
+                    title="Refresh watchlist prices"
+                  >
+                    <RefreshCw size={13} className={watchlistLoading ? 'animate-spin' : ''} />
+                    Refresh
+                  </button>
+                  {watchlist.length > 5 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllWatchlist((v) => !v)}
+                      className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-400 hover:bg-cyan-500/20 transition"
+                    >
+                      {showAllWatchlist ? 'Show Top 5' : `View All (${watchlist.length})`}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {watchlistLoading ? (
-                <p className="text-slate-400 text-sm">
-                  Loading watchlist...
-                </p>
+                <div className="py-8 text-center text-slate-400 text-sm">
+                  Loading watchlist and latest market quotes...
+                </div>
               ) : watchlistError ? (
-                <p className="text-red-400 text-sm">
+                <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-4 text-red-400 text-sm">
                   {watchlistError}
-                </p>
+                </div>
               ) : watchlist.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No saved stocks yet. Add stocks to your watchlist.
-                </p>
+                <div className="rounded-lg border border-dashed border-slate-700 p-8 text-center">
+                  <Bookmark className="mx-auto text-slate-500 mb-2" size={24} />
+                  <p className="text-sm font-medium text-slate-300">Your watchlist is empty</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Search for a company above or enter a ticker (e.g. INFY.NS, AAPL) to add it here.
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-3">
-                  {watchlist.map((stock) => (
-                    <div
-                      key={stock.saved_stock_id}
-                      className="flex justify-between items-center gap-3 border-b border-slate-800 px-3 py-3 rounded-lg hover:bg-slate-800/70 transition"
-                    >
-                      <Link
-                        to={getStockDetailsPath(stock.ticker)}
-                        className="group min-w-0 flex-1"
-                        title={`View complete ${stock.ticker} stock analysis`}
+                  {(showAllWatchlist ? watchlist : watchlist.slice(0, 5)).map((stock) => {
+                    const hasPrice = stock.latest_price != null
+                    const change = stock.price_change
+                    const pct = stock.percent_change
+                    const isPositive = typeof change === 'number' && change >= 0
+                    return (
+                      <div
+                        key={stock.saved_stock_id}
+                        className="border border-slate-800 bg-slate-950/60 rounded-xl p-4 hover:border-cyan-500/40 transition"
                       >
-                        <p className="font-medium text-white group-hover:text-cyan-400 transition">
-                          {stock.ticker}
-                        </p>
+                        <div className="flex flex-wrap justify-between items-start gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                to={getStockDetailsPath(stock.ticker)}
+                                className="font-semibold text-white hover:text-cyan-400 transition"
+                              >
+                                {stock.ticker}
+                              </Link>
+                              {stock.exchange && (
+                                <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                  {stock.exchange}
+                                </span>
+                              )}
+                              {stock.market_state && (
+                                <span className="text-[11px] text-slate-400">
+                                  · {stock.market_state}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-xs text-slate-400 mt-0.5 truncate">
+                              {stock.company_name || 'Saved equity'}
+                            </p>
+                          </div>
 
-                        <p className="text-xs text-slate-500 mt-1">
-                          View complete stock analysis
-                        </p>
+                          <div className="text-right shrink-0">
+                            <p className="text-sm font-semibold text-white">
+                              {hasPrice
+                                ? `${stock.currency ? `${stock.currency} ` : ''}${Number(stock.latest_price).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                                : 'Price unavailable'}
+                            </p>
+                            {change != null && pct != null ? (
+                              <p className={`text-xs font-medium ${isPositive ? 'text-emerald-400' : 'text-red-400'}`}>
+                                {isPositive ? '+' : ''}{Number(change).toFixed(2)} ({isPositive ? '+' : ''}{Number(pct).toFixed(2)}%)
+                              </p>
+                            ) : (
+                              <p className="text-xs text-slate-500">Change N/A</p>
+                            )}
+                          </div>
+                        </div>
 
-                        <span className="inline-flex items-center gap-1 text-xs text-cyan-400 mt-2">
-                          View Details
-                          <ArrowUpRight size={15} />
-                        </span>
-                      </Link>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleRemoveStock(
-                            stock.saved_stock_id,
-                            stock.ticker
-                          )
-                        }
-                        disabled={
-                          removingStockId === stock.saved_stock_id
-                        }
-                        className="shrink-0 rounded-lg border border-red-500/20 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 disabled:opacity-50 transition"
-                      >
-                        {removingStockId === stock.saved_stock_id
-                          ? 'Removing...'
-                          : 'Remove'}
-                      </button>
-                    </div>
-                  ))}
+                        <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="text-slate-500">
+                            {stock.last_updated ? `Updated: ${stock.last_updated}` : 'Market data snapshot'}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            <Link
+                              to={getStockDetailsPath(stock.ticker)}
+                              className="inline-flex items-center gap-1 font-medium text-cyan-400 hover:text-cyan-300"
+                            >
+                              View Details <ArrowUpRight size={13} />
+                            </Link>
+                            <Link
+                              to={`/research/${encodeURIComponent(stock.ticker)}/agents`}
+                              className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                            >
+                              Agents
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveStock(stock.saved_stock_id, stock.ticker)}
+                              disabled={removingStockId === stock.saved_stock_id}
+                              className="rounded-md border border-red-500/20 px-2.5 py-1 text-red-400 hover:bg-red-500/10 disabled:opacity-50 transition"
+                            >
+                              {removingStockId === stock.saved_stock_id ? 'Removing...' : 'Remove'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -858,82 +982,141 @@ function Dashboard() {
             {/* Research History */}
             <div
               id="history"
-              className="bg-slate-900 border border-slate-800 rounded-xl p-6"
+              className="bg-slate-900 border border-slate-800 rounded-xl p-6 flex flex-col"
             >
-              <div className="flex justify-between items-center mb-5">
-                <h2 className="font-semibold text-lg">
-                  Research History
-                </h2>
-
-                <History className="text-cyan-400" size={20} />
+              <div className="flex flex-wrap justify-between items-center gap-3 mb-5">
+                <div className="flex items-center gap-2.5">
+                  <History className="text-cyan-400" size={20} />
+                  <div>
+                    <h2 className="font-semibold text-lg">Research History</h2>
+                    <p className="text-xs text-slate-400">
+                      {researchHistory.length} research {researchHistory.length === 1 ? 'task' : 'tasks'}
+                    </p>
+                  </div>
+                </div>
+                {researchHistory.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllHistory((v) => !v)}
+                    className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-medium text-cyan-400 hover:bg-cyan-500/20 transition"
+                  >
+                    {showAllHistory ? 'Show Top 5' : `View All (${researchHistory.length})`}
+                  </button>
+                )}
               </div>
 
+              {historyDownloadError && (
+                <div className="mb-3 rounded-lg border border-red-500/30 bg-red-950/20 p-3 text-xs text-red-400">
+                  {historyDownloadError}
+                </div>
+              )}
+
               {historyLoading ? (
-                <p className="text-slate-400 text-sm">
+                <div className="py-8 text-center text-slate-400 text-sm">
                   Loading research history...
-                </p>
+                </div>
               ) : historyError ? (
-                <p className="text-red-400 text-sm">
+                <div className="rounded-lg border border-red-500/30 bg-red-950/20 p-4 text-red-400 text-sm">
                   {historyError}
-                </p>
+                </div>
               ) : researchHistory.length === 0 ? (
-                <p className="text-sm text-slate-500">
-                  No research tasks found. Start your first stock research.
-                </p>
+                <div className="rounded-lg border border-dashed border-slate-700 p-8 text-center">
+                  <History className="mx-auto text-slate-500 mb-2" size={24} />
+                  <p className="text-sm font-medium text-slate-300">No research tasks yet</p>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Select a ticker above and click Start Research to generate your first multi-agent report.
+                  </p>
+                </div>
               ) : (
                 <div className="space-y-3">
-                  {researchHistory.map((task) => (
-                    <div
-                      key={task.task_id}
-                      className="flex justify-between items-center gap-3 border-b border-slate-800 px-3 py-4 rounded-lg hover:bg-slate-800/50 transition"
-                    >
-                      <div>
-                        <p className="font-medium text-white">
-                          {task.ticker}
-                        </p>
+                  {(showAllHistory ? researchHistory : researchHistory.slice(0, 5)).map((task) => {
+                    const statusLower = (task.status || '').toLowerCase()
+                    const isCompleted = statusLower === 'completed'
+                    const badgeStyle = isCompleted
+                      ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                      : statusLower === 'failed'
+                        ? 'bg-red-500/10 text-red-400 border-red-500/30'
+                        : statusLower === 'running'
+                          ? 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30'
+                          : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                    const companyName = getTaskCompanyName(task)
+                    const summarySnippet = getTaskSummary(task)
 
-                        <p className="text-xs text-slate-500 mt-1">
-                          {task.market} · {task.requested_period} · Task #{task.task_id}
-                        </p>
+                    return (
+                      <div
+                        key={task.task_id}
+                        className="border border-slate-800 bg-slate-950/60 rounded-xl p-4 hover:border-cyan-500/40 transition"
+                      >
+                        <div className="flex flex-wrap justify-between items-start gap-3">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-semibold text-white">{task.ticker}</span>
+                              {companyName && (
+                                <span className="text-xs text-slate-300 truncate">{companyName}</span>
+                              )}
+                              <span className="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-400">
+                                Task #{task.task_id}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-400 mt-1">
+                              {task.market} · Horizon: {task.requested_period} ·{' '}
+                              {task.created_at ? new Date(task.created_at).toLocaleString() : 'Research record'}
+                            </p>
+                          </div>
 
-                        <p className="text-xs text-slate-500 mt-1">
-                          {task.created_at
-                            ? new Date(task.created_at).toLocaleString()
-                            : 'Research record'}
-                        </p>
-                      </div>
+                          <span className={`text-xs px-2.5 py-0.5 rounded-full border font-medium capitalize ${badgeStyle}`}>
+                            {task.status || 'Pending'}
+                          </span>
+                        </div>
 
-                      <div className="flex flex-col items-end gap-2">
-                        <span
-                          className={`text-xs ${
-                            task.status?.toLowerCase() === 'completed'
-                              ? 'text-emerald-400'
-                              : task.status?.toLowerCase() === 'failed'
-                                ? 'text-red-400'
-                                : 'text-amber-400'
-                          }`}
-                        >
-                          {task.status}
-                        </span>
+                        {summarySnippet && (
+                          <p className="text-xs text-slate-300 mt-2.5 line-clamp-2 leading-relaxed">
+                            {summarySnippet}
+                          </p>
+                        )}
 
-                        <div className="flex items-center gap-3">
-                          <Link
-                            to={`/report/${task.task_id}`}
-                            className="flex items-center gap-1 text-xs font-medium text-cyan-400 hover:text-cyan-300"
-                          >
-                            View Report
-                            <ArrowUpRight size={14} />
-                          </Link>
-                          <Link
-                            to={getResearchStockDetailsPath(task)}
-                            className="flex items-center gap-1 text-xs text-slate-400 hover:text-white"
-                          >
-                            Stock Details
-                          </Link>
+                        <div className="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <div className="flex flex-wrap items-center gap-3">
+                            <Link
+                              to={`/report/${task.task_id}`}
+                              className="inline-flex items-center gap-1 font-medium text-cyan-400 hover:text-cyan-300"
+                            >
+                              View Report <ArrowUpRight size={13} />
+                            </Link>
+                            <Link
+                              to={getResearchStockDetailsPath(task)}
+                              className="inline-flex items-center gap-1 text-slate-300 hover:text-white"
+                            >
+                              Research Details
+                            </Link>
+                          </div>
+
+                          {isCompleted && (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleHistoryDownload(task, 'pdf')}
+                                disabled={downloadingKey === `${task.task_id}-pdf`}
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition"
+                              >
+                                <Download size={12} />
+                                {downloadingKey === `${task.task_id}-pdf` ? 'PDF...' : 'PDF'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleHistoryDownload(task, 'md')}
+                                disabled={downloadingKey === `${task.task_id}-md`}
+                                className="inline-flex items-center gap-1 rounded-md border border-slate-700 px-2.5 py-1 text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition"
+                              >
+                                <FileText size={12} />
+                                {downloadingKey === `${task.task_id}-md` ? 'MD...' : 'MD'}
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>

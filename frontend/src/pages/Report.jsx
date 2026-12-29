@@ -24,8 +24,9 @@ import {
 } from 'recharts'
 import api from '../services/api'
 import AgentStatusBadge from '../components/AgentStatusBadge'
+import ThemeSelector from '../components/ThemeSelector'
 import {
-  AGENT_LIST,
+  FIVE_AGENT_LIST,
   fmtDate,
   fmtNumber,
   fmtPercent,
@@ -65,13 +66,13 @@ function SectionShell({ id, title, status, agentSlug, taskId, children }) {
 
 const reportSections = [
   { id: 'executive_summary', label: 'Executive Summary' },
-  { id: 'fundamental', label: 'Fundamental Analysis', isAgent: true },
-  { id: 'fundamental_ml', label: 'Fundamental ML Analysis', isAgent: true },
-  { id: 'technical', label: 'Technical Analysis', isAgent: true },
-  { id: 'news', label: 'News & Sentiment Analysis', isAgent: true },
-  { id: 'risk', label: 'Risk Analysis', isAgent: true },
-  { id: 'har_rv', label: 'HAR-RV Volatility Analysis', isAgent: true },
-  { id: 'conclusion', label: 'Consolidated Research Conclusion' },
+  { id: 'fundamental', label: '1. Fundamental Analysis', isAgent: true },
+  { id: 'fundamental_ml', label: '1B. Fundamental ML Prediction (in Fundamental)', isAgent: true },
+  { id: 'technical', label: '2. Technical Analysis', isAgent: true },
+  { id: 'risk', label: '3. Risk Analysis', isAgent: true },
+  { id: 'har_rv', label: '3B. HAR-RV Volatility Forecast (in Risk)', isAgent: true },
+  { id: 'news', label: '4. News & Sentiment Analysis', isAgent: true },
+  { id: 'conclusion', label: '5. Supervisor Consolidated Conclusion' },
   { id: 'data_quality', label: 'Data Quality & Limitations' },
 ]
 
@@ -258,6 +259,7 @@ export default function Report() {
           </Link>
 
           <div className="flex flex-wrap items-center gap-3">
+            <ThemeSelector compact />
             <button
               type="button"
               onClick={() => handleDownload('md')}
@@ -401,18 +403,18 @@ export default function Report() {
           </div>
         </section>
 
-        {/* SIX INDEPENDENT AGENT CARDS */}
+        {/* FIVE-AGENT SPECIALIST CARDS */}
         <section aria-label="Specialist Research Agents" className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-400">
-              Six Specialist Research Agents (Click any card for dedicated analysis)
+              Five-Agent Research Architecture (4 Specialists + Supervisor · Click any card for dedicated analysis)
             </h2>
             <span className="text-xs text-slate-500">
-              {ex.completed_agent_count ?? 0} of {ex.total_agent_count ?? 6} completed
+              {ex.completed_specialist_count ?? Math.min(ex.completed_agent_count ?? 0, 4)} of {ex.total_specialist_count ?? 4} specialists completed
             </span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {AGENT_LIST.map((item) => {
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {FIVE_AGENT_LIST.map((item) => {
               const ag = agents[item.key] || { status: 'Unavailable', interpretation: item.shortDesc }
               return (
                 <button
@@ -624,15 +626,18 @@ export default function Report() {
           )}
         </SectionShell>
 
-        {/* I. HAR-RV VOLATILITY */}
+        {/* I. HAR-RV VOLATILITY (Integrated inside Risk Analysis) */}
         <SectionShell
           id="har-rv"
-          title="HAR-RV Volatility Analysis"
+          title="3B. HAR-RV Volatility Forecast (Integrated in Risk Analysis)"
           status={har.status}
           agentSlug="har-rv"
           taskId={taskId}
         >
           <p className="text-sm text-slate-300">{har.interpretation}</p>
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+            DISCLAIMER: Future stock prices and volatility forecasts displayed here are model-generated predictions, not actual market prices. These estimates are uncertain and are not guaranteed. Actual market prices may differ significantly.
+          </div>
           {har.status === 'Completed' && (
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               <StatBox label="Annualized Forecast" value={fmtPercent(har.annualized_volatility_percent)} />

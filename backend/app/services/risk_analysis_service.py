@@ -68,9 +68,13 @@ def calculate_maximum_drawdown(close):
 
 def calculate_var(returns):
     historical_var = float(returns.quantile(0.05))
+    tail_returns = returns[returns <= historical_var]
+    cvar = float(tail_returns.mean()) if not tail_returns.empty else historical_var
     return {
         "confidence_level": "95%",
         "daily_var_percent": round(abs(historical_var) * 100, 2),
+        "var_threshold_percent": round(historical_var * 100, 3),
+        "cvar_95_percent": round(abs(cvar) * 100, 2),
         "method": "Historical Simulation",
         "interpretation": (
             "Historical daily loss threshold estimated from the worst 5% "
@@ -359,6 +363,7 @@ def run_risk_analysis(
     benchmark_symbol = get_benchmark(symbol)
     beta_result = {"beta": None, "status": "Unavailable",
                    "reason": "No benchmark mapping is available for this symbol."}
+    benchmark_comparison = []
     if benchmark_symbol:
         try:
             benchmark_data = fetch_stock_data(
@@ -366,6 +371,21 @@ def run_risk_analysis(
             )
             benchmark_returns = calculate_returns(get_close_prices(benchmark_data))
             beta_result = calculate_beta(returns, benchmark_returns)
+            aligned = pd.concat(
+                [returns.rename("stock"), benchmark_returns.rename("benchmark")],
+                axis=1, join="inner",
+            ).dropna().tail(180)
+            if not aligned.empty:
+                stock_cum = ((1 + aligned["stock"]).cumprod() - 1) * 100
+                bench_cum = ((1 + aligned["benchmark"]).cumprod() - 1) * 100
+                for idx in aligned.index:
+                    benchmark_comparison.append({
+                        "date": str(idx)[:10],
+                        "stock_return_percent": round(float(aligned.loc[idx, "stock"]) * 100, 3),
+                        "benchmark_return_percent": round(float(aligned.loc[idx, "benchmark"]) * 100, 3),
+                        "stock_cumulative_percent": round(float(stock_cum.loc[idx]), 2),
+                        "benchmark_cumulative_percent": round(float(bench_cum.loc[idx]), 2),
+                    })
         except Exception as exc:
             beta_result = {"beta": None, "status": "Unavailable", "reason": str(exc)}
 
@@ -412,6 +432,36 @@ def run_risk_analysis(
         ),
     }
 
+    rolling_df = pd.DataFrame({
+        "vol_20d": rolling_20,
+        "vol_60d": rolling_60,
+    }).dropna(how="all").tail(252)
+    rolling_volatility_history = [
+        {
+            "date": str(idx)[:10],
+            "vol_20d": round(float(row["vol_20d"]), 2) if pd.notna(row["vol_20d"]) else None,
+            "vol_60d": round(float(row["vol_60d"]), 2) if pd.notna(row["vol_60d"]) else None,
+        }
+        for idx, row in rolling_df.iterrows()
+    ]
+
+    returns_pct = returns * 100
+    returns_history = [
+        {"date": str(idx)[:10], "return_percent": round(float(val), 3)}
+        for idx, val in returns_pct.tail(252).items()
+    ]
+
+    counts, bin_edges = np.histogram(returns_pct.values, bins=20)
+    return_distribution = [
+        {
+            "bin_label": f"{bin_edges[i]:.1f}%",
+            "bin_start": round(float(bin_edges[i]), 2),
+            "bin_end": round(float(bin_edges[i + 1]), 2),
+            "count": int(counts[i]),
+        }
+        for i in range(len(counts))
+    ]
+
     return {
         "symbol": symbol,
         "analysis_type": "Risk Analysis",
@@ -423,6 +473,7 @@ def run_risk_analysis(
             "maximum_drawdown_percent": max_drawdown,
             "current_drawdown_percent": drawdown["current_drawdown_percent"],
             "daily_var_95_percent": var_result["daily_var_percent"],
+            "cvar_95_percent": var_result["cvar_95_percent"],
             "beta": beta_result.get("beta"),
             "rolling_20_day_volatility_percent": (
                 round(float(rolling_20.dropna().iloc[-1]), 2)
@@ -437,6 +488,10 @@ def run_risk_analysis(
             {"date": str(index), "drawdown_percent": round(float(value) * 100, 3)}
             for index, value in drawdown_series.items()
         ],
+        "rolling_volatility_history": rolling_volatility_history,
+        "returns_history": returns_history,
+        "return_distribution": return_distribution,
+        "benchmark_comparison": benchmark_comparison,
         "value_at_risk": var_result,
         "beta_analysis": {"benchmark": benchmark_symbol, **beta_result},
         "risk_classification": {

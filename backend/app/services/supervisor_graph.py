@@ -482,6 +482,10 @@ def validate_results_node(
     }
 
     available_count = sum(availability.values())
+    specialist_available_count = sum(
+        bool(availability.get(k))
+        for k in ("fundamental", "technical", "risk", "news_sentiment")
+    )
 
     all_available = all(availability.values())
 
@@ -489,9 +493,12 @@ def validate_results_node(
         "validation": {
             "agent_availability": availability,
             "agent_statuses": agent_statuses,
+            "architecture": "five_agent",
             "fundamental_ml_available": fundamental_ml_ok,
             "available_agent_count": available_count,
             "total_agent_count": len(AGENT_NAMES),
+            "available_specialist_count": specialist_available_count,
+            "total_specialist_count": 4,
 
             "fundamental_available": fundamental_ok,
             "technical_available": technical_ok,
@@ -656,6 +663,7 @@ def generate_report_node(
         ).isoformat(),
 
         "workflow": "LangGraph Supervisor",
+        "architecture": "five_agent",
         "status": status,
 
         # Preserve report keys consumed by the existing API/UI.
@@ -703,6 +711,10 @@ def generate_report_node(
             "guarantee future performance.",
 
             "ML outputs are model estimates, not guaranteed forecasts.",
+
+            "DISCLAIMER: Future stock prices and volatility forecasts displayed in reports are "
+            "model-generated predictions, not actual market prices. These estimates are uncertain "
+            "and are not guaranteed. Actual market prices may differ significantly.",
 
             "Automated news sentiment may misinterpret context.",
 

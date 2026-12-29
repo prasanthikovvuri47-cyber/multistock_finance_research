@@ -23,12 +23,14 @@ MAX_PEERS = 3
 INDUSTRY_PEER_MAP = {
     "information technology services": {
         ".NS": [
+            "INFY.NS",
             "TCS.NS",
             "HCLTECH.NS",
             "WIPRO.NS",
             "TECHM.NS",
         ],
         ".BO": [
+            "500209.BO",
             "532540.BO",
             "532281.BO",
             "507685.BO",
@@ -38,12 +40,18 @@ INDUSTRY_PEER_MAP = {
 }
 
 PEER_METRIC_NAMES = [
+    "revenue",
     "revenue_growth_percent",
+    "net_profit",
     "profit_margin_percent",
+    "eps",
     "return_on_equity_percent",
+    "return_on_assets_percent",
     "debt_to_equity_ratio",
     "pe_ratio",
     "pb_ratio",
+    "operating_cash_flow",
+    "free_cash_flow",
 ]
 
 
@@ -361,18 +369,28 @@ def get_company_metrics(symbol):
     statements = get_financial_statements(symbol)
     income_statement = statements.get("income_statement")
     balance_sheet = statements.get("balance_sheet")
+    cash_flow = statements.get("cash_flow")
     profitability = analyze_profitability(income_statement, balance_sheet)
     stability = analyze_financial_stability(balance_sheet)
     growth = analyze_revenue_and_earnings(income_statement)
     valuation = calculate_valuation_ratios(symbol)
+    cash_flow_analysis = analyze_cash_flow(cash_flow, income_statement)
     return {
+        "revenue": growth["latest_revenue"],
         "revenue_growth_percent": growth["revenue_growth_percent"],
+        "net_profit": growth["latest_net_income"],
         "profit_margin_percent": profitability["profit_margin_percent"],
+        "eps": growth["eps"],
         "return_on_equity_percent": profitability["return_on_equity_percent"],
+        "return_on_assets_percent": profitability["return_on_assets_percent"],
         "debt_to_equity_ratio": stability["debt_to_equity_ratio"],
         "debt_to_equity_percent": stability["debt_to_equity_ratio"],
-        "pe_ratio": valuation["pe_ratio"], "pb_ratio": valuation["pb_ratio"],
-        "financial_period": get_latest_period(income_statement)
+        "pe_ratio": valuation["pe_ratio"],
+        "pb_ratio": valuation["pb_ratio"],
+        "operating_cash_flow": cash_flow_analysis["operating_cash_flow"],
+        "free_cash_flow": cash_flow_analysis["free_cash_flow"],
+        "currency": valuation.get("currency"),
+        "financial_period": get_latest_period(income_statement),
     }
 
 
@@ -585,24 +603,15 @@ def analyze_peer_comparison(symbol, profile, company_metrics):
             peer_period = peer_metrics.get("financial_period")
             peer_year = get_period_year(peer_period)
 
-            # Avoid comparing different financial years when both
-            # reporting years can be identified.
+            period_note = None
             if (
                 company_year is not None
                 and peer_year is not None
                 and company_year != peer_year
             ):
+                period_note = f"Reporting year {peer_year} (vs {company_year})"
 
-                skipped_peers.append({
-                    "symbol": peer_symbol,
-                    "reason": (
-                        f"Financial year mismatch: "
-                        f"{peer_year} versus {company_year}"
-                    )
-                })
-
-                continue
-
+            peer_currency = peer_metrics.get("currency") or peer_profile.get("financialCurrency") or peer_profile.get("currency")
             peers.append({
                 "symbol": peer_symbol,
 
@@ -615,6 +624,10 @@ def analyze_peer_comparison(symbol, profile, company_metrics):
                 "industry": peer_industry,
 
                 "financial_period": peer_period,
+                "period_note": period_note,
+                "currency": peer_currency,
+                "units": peer_currency or "Reported",
+                "data_source": DATA_SOURCE,
 
                 "metrics": {
                     **{metric: peer_metrics.get(metric) for metric in PEER_METRIC_NAMES},
@@ -938,12 +951,20 @@ def run_fundamental_analysis(symbol):
     cash_flow_analysis = analyze_cash_flow(cash_flow, income_statement)
     valuation = calculate_valuation_ratios(symbol)
     company_metrics = {
+        "revenue": revenue_earnings["latest_revenue"],
         "revenue_growth_percent": revenue_earnings["revenue_growth_percent"],
+        "net_profit": revenue_earnings["latest_net_income"],
         "profit_margin_percent": profitability["profit_margin_percent"],
+        "eps": revenue_earnings["eps"],
         "return_on_equity_percent": profitability["return_on_equity_percent"],
+        "return_on_assets_percent": profitability["return_on_assets_percent"],
         "debt_to_equity_ratio": financial_stability["debt_to_equity_ratio"],
         "debt_to_equity_percent": financial_stability["debt_to_equity_ratio"],
-        "pe_ratio": valuation["pe_ratio"], "pb_ratio": valuation["pb_ratio"],
+        "pe_ratio": valuation["pe_ratio"],
+        "pb_ratio": valuation["pb_ratio"],
+        "operating_cash_flow": cash_flow_analysis["operating_cash_flow"],
+        "free_cash_flow": cash_flow_analysis["free_cash_flow"],
+        "currency": profile.get("currency") or valuation.get("currency"),
         "financial_period": get_latest_period(income_statement)
     }
     analysis = {
