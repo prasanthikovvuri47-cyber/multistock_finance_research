@@ -1,12 +1,13 @@
 
-import { useState } from 'react'
+import { useState, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Activity, Mail, Lock, ArrowRight } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import GoogleSignInButton from '../../components/GoogleSignInButton'
 
 function Login() {
   const navigate = useNavigate()
-  const { login } = useAuth()
+  const { login, loginWithGoogle } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -34,6 +35,25 @@ function Login() {
       setLoading(false)
     }
   }
+
+  const handleGoogleSuccess = useCallback(async (credential) => {
+    setError('')
+    try {
+      setLoading(true)
+      await loginWithGoogle(credential)
+      navigate('/dashboard')
+    } catch (err) {
+      setError(
+        err.response?.data?.detail || 'Google sign-in failed. Please try again.'
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [loginWithGoogle, navigate])
+
+  const handleGoogleError = useCallback((msg) => {
+    setError(msg || 'Google sign-in failed.')
+  }, [])
 
   return (
     <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-10">
@@ -119,6 +139,18 @@ function Login() {
             </button>
 
           </form>
+
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-800" />
+            <span className="text-xs uppercase tracking-wider text-slate-500">or</span>
+            <div className="h-px flex-1 bg-slate-800" />
+          </div>
+
+          <GoogleSignInButton
+            onSuccess={handleGoogleSuccess}
+            onError={handleGoogleError}
+            label="continue_with"
+          />
 
           <p className="text-center text-slate-400 text-sm mt-7">
             Don't have an account?{' '}

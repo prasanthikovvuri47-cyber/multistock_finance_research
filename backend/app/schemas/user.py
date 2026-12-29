@@ -23,6 +23,7 @@ class UserResponse(BaseModel):
     user_id: int
     full_name: str
     email: EmailStr
+    auth_provider: str = "local"
     created_at: datetime
 
 
@@ -30,6 +31,11 @@ class UserResponse(BaseModel):
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+
+# Google OAuth ID Token Login Schema
+class GoogleAuthRequest(BaseModel):
+    credential: str = Field(min_length=10)
 
 
 # JWT Token Response Schema

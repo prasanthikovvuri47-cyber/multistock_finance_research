@@ -2,7 +2,7 @@
 import math
 import pandas as pd
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Query
 

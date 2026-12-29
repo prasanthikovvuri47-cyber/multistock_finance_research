@@ -20,15 +20,33 @@ from app.services.stock_data_service import (
 
 DATA_SOURCE = "Yahoo Finance"
 
-MODEL_DIR = Path(
-    os.getenv(
-        "FUNDAMENTAL_ML_MODEL_DIR",
-        str(Path.home() / "infosys_Sample" / "models")
-    )
+PORTABLE_MODEL_DIR = (
+    Path(__file__).resolve().parents[2]
+    / "models"
+    / "fundamental"
+    / "production"
 )
 
-MODEL_PATH = MODEL_DIR / "fundamental_normalized_best.joblib"
-METADATA_PATH = MODEL_DIR / "normalized_model_info.json"
+def _resolve_model_dir() -> Path:
+    env_dir = os.getenv("FUNDAMENTAL_ML_MODEL_DIR")
+    if env_dir:
+        return Path(env_dir)
+    if (PORTABLE_MODEL_DIR / "model.joblib").exists() or (PORTABLE_MODEL_DIR / "fundamental_normalized_best.joblib").exists():
+        return PORTABLE_MODEL_DIR
+    return Path.home() / "infosys_Sample" / "models"
+
+MODEL_DIR = _resolve_model_dir()
+
+MODEL_PATH = (
+    MODEL_DIR / "model.joblib"
+    if (MODEL_DIR / "model.joblib").exists()
+    else MODEL_DIR / "fundamental_normalized_best.joblib"
+)
+METADATA_PATH = (
+    MODEL_DIR / "metadata.json"
+    if (MODEL_DIR / "metadata.json").exists()
+    else MODEL_DIR / "normalized_model_info.json"
+)
 
 FEATURES = [
     "profit_margin",
