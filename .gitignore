@@ -2,7 +2,9 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv_linux/
 venv/
+.pytest_cache/
 
 # Secrets
 .env
@@ -23,8 +25,16 @@ Thumbs.db
 # IDE
 .vscode/
 
-# Virtual environments
-.venv_linux/
+# Local databases & dumps
+pgdata/
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+
+# Generated reports
+*.pdf
+*.xlsx
 
 # Archives and backups
 *.zip
@@ -34,4 +44,13 @@ frontendreal/
 backend/app1/
 backend/app_backend/
 **/.fundamental_analysis_service_backup.py
-backend/ml_pipeline/data/
+
+# Large ML datasets & models (keep local or use Git LFS)
+backend/ml_pipeline/data/processed/
+backend/ml_pipeline/data/raw/
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.pt
+*.pth
