@@ -112,28 +112,6 @@ export function AuthProvider({ children }) {
     return userResponse.data
   }
 
-  // Login or register with Google ID token
-  const loginWithGoogle = async (credential) => {
-    const response = await api.post('/auth/google', { credential })
-    const accessToken = response.data.access_token
-
-    if (!accessToken) {
-      throw new Error('Access token was not received.')
-    }
-
-    const userResponse = await api.get('/auth/me', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-    })
-
-    localStorage.setItem('access_token', accessToken)
-    setToken(accessToken)
-    setUser(userResponse.data)
-
-    return userResponse.data
-  }
-
   // Logout user
   const logout = () => {
     localStorage.removeItem('access_token')
@@ -153,7 +131,6 @@ export function AuthProvider({ children }) {
         loading,
         register,
         login,
-        loginWithGoogle,
         logout,
         isAuthenticated,
       }}

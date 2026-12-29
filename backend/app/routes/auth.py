@@ -6,14 +6,9 @@ from app.schemas.user import (
     UserRegister,
     UserResponse,
     UserLogin,
-    GoogleAuthRequest,
     TokenResponse,
 )
-from app.services.user_service import (
-    register_user,
-    login_user,
-    google_login_user,
-)
+from app.services.user_service import register_user, login_user
 from app.core.dependencies import get_current_user
 from app.models.user import User
 
@@ -76,40 +71,6 @@ def login(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"}
-        )
-
-
-# -------------------------
-# Google OAuth 2.0 / OIDC Login API
-# -------------------------
-@router.post(
-    "/google",
-    response_model=TokenResponse,
-    status_code=status.HTTP_200_OK
-)
-def google_login(
-    data: GoogleAuthRequest,
-    db: Session = Depends(get_db)
-):
-    try:
-        access_token, _ = google_login_user(
-            credential=data.credential,
-            db=db,
-        )
-        return {
-            "access_token": access_token,
-            "token_type": "bearer",
-        }
-    except RuntimeError as error:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail=str(error),
-        )
-    except ValueError as error:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=str(error) or "Invalid Google authentication token",
-            headers={"WWW-Authenticate": "Bearer"},
         )
 
 

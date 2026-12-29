@@ -96,4 +96,3 @@ xxhash==4.1.0
 yfinance==1.8.0
 zstandard==0.25.0
 vaderSentiment==3.3.2
-google-auth>=2.35.0

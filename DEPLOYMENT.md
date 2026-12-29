@@ -13,7 +13,6 @@
 | --- | --- |
 | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER`, `DATABASE_PASSWORD` | PostgreSQL connection |
 | `JWT_SECRET_KEY`, `JWT_ALGORITHM`, `ACCESS_TOKEN_EXPIRE_MINUTES` | JWT authentication |
-| `GOOGLE_CLIENT_ID` | Optional Google OAuth 2.0 Web Client ID (backend verification) |
 | `FUNDAMENTAL_ML_MODEL_DIR` | Portable path to Fundamental ML artifacts (`./models/fundamental/production`) |
 | `CORS_ORIGINS` | Comma-separated allowed frontend URLs |
 
@@ -21,7 +20,6 @@
 | Variable | Purpose |
 | --- | --- |
 | `VITE_API_BASE_URL` | Deployed FastAPI base URL |
-| `VITE_GOOGLE_CLIENT_ID` | Public Google OAuth Web Client ID |
 
 ## 3. ML Runtime Artifacts & Storage Strategy
 
@@ -66,6 +64,6 @@ Deploy `frontend/dist/`. `frontend/vercel.json` handles SPA refreshes for React 
 ## 5. Verification Checklist
 1. `GET /health` returns `{"status": "healthy"}`.
 2. `GET /db-check` returns `{"database_status": "connected", "test_result": 1}`.
-3. Register/login (email/password) and Google Sign-In (`POST /auth/google` when configured).
+3. Register/login (email/password) and verify protected endpoints (`/auth/me`, `/watchlist/`, `/research/history`).
 4. Test `GET /stocks/INFY.NS/forecast?horizon=week` and `GET /stocks/INFY.NS/ml-price-forecast?horizon=7`.
 5. Run a research task, inspect `/report/{task_id}`, and verify PDF & Markdown downloads.
