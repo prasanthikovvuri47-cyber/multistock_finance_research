@@ -3,6 +3,7 @@ import pandas as pd
 import yfinance as yf
 
 from datetime import datetime, timezone
+import math
 
 
 # ==========================================================
@@ -44,7 +45,6 @@ def validate_symbol(symbol: str) -> str:
 def prepare_market_symbol(ticker: str, market: str) -> str:
 
     ticker = validate_symbol(ticker)
-
     market = market.strip().upper()
 
     if market not in ALLOWED_MARKETS:
@@ -185,7 +185,7 @@ def calculate_returns(data: pd.DataFrame) -> pd.DataFrame:
 
 
 # ==========================================================
-# MOVING AVERAGES
+# SIMPLE MOVING AVERAGES (SMA)
 # ==========================================================
 
 def calculate_moving_averages(data: pd.DataFrame) -> pd.DataFrame:
@@ -198,6 +198,55 @@ def calculate_moving_averages(data: pd.DataFrame) -> pd.DataFrame:
     data["MA20"] = close.rolling(20).mean()
     data["MA50"] = close.rolling(50).mean()
     data["MA200"] = close.rolling(200).mean()
+
+    return data
+
+
+# ==========================================================
+# EXPONENTIAL MOVING AVERAGES (EMA)
+# ==========================================================
+
+def calculate_ema(data: pd.DataFrame) -> pd.DataFrame:
+
+    data = data.copy()
+
+    close = data["Close"]
+
+    data["EMA20"] = close.ewm(
+        span=20,
+        min_periods=20,
+        adjust=False
+    ).mean()
+
+    data["EMA50"] = close.ewm(
+        span=50,
+        min_periods=50,
+        adjust=False
+    ).mean()
+
+    return data
+
+
+# ==========================================================
+# HISTORICAL VOLATILITY
+# ==========================================================
+
+def calculate_historical_volatility(
+    data: pd.DataFrame,
+    period: int = 20
+) -> pd.DataFrame:
+
+    data = data.copy()
+
+    daily_returns = data["Close"].pct_change()
+
+    data["Historical_Volatility"] = (
+        daily_returns
+        .rolling(window=period)
+        .std()
+        * math.sqrt(252)
+        * 100
+    )
 
     return data
 
@@ -364,14 +413,25 @@ def generate_stock_summary(
             if change_percent is not None else None
         ),
         "volume": int(latest["Volume"]),
+
         "ma5": safe_value("MA5"),
         "ma20": safe_value("MA20"),
         "ma50": safe_value("MA50"),
         "ma200": safe_value("MA200"),
+
+        "ema20": safe_value("EMA20"),
+        "ema50": safe_value("EMA50"),
+
         "rsi": safe_value("RSI"),
+
         "macd": safe_value("MACD"),
         "macd_signal": safe_value("MACD_Signal"),
         "macd_histogram": safe_value("MACD_Histogram"),
+
+        "historical_volatility": safe_value(
+            "Historical_Volatility"
+        ),
+
         "ma_crossover": detect_ma_crossover(data)
     }
 
@@ -400,6 +460,8 @@ def get_stock_analysis(
 
     data = calculate_returns(data)
     data = calculate_moving_averages(data)
+    data = calculate_ema(data)
+    data = calculate_historical_volatility(data)
     data = calculate_rsi(data)
     data = calculate_macd(data)
 

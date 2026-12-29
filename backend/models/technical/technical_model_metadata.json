@@ -1,0 +1,58 @@
+{
+    "model": "RandomForestClassifier",
+    "features": [
+        "Return_1D",
+        "Return_5D",
+        "SMA20_Ratio",
+        "SMA50_Ratio",
+        "SMA200_Ratio",
+        "EMA20_Ratio",
+        "EMA50_Ratio",
+        "RSI",
+        "MACD",
+        "MACD_Signal",
+        "MACD_Histogram",
+        "Historical_Volatility",
+        "Volume_Ratio"
+    ],
+    "classes": {
+        "0": "Downward",
+        "1": "Sideways",
+        "2": "Upward"
+    },
+    "prediction_horizon_trading_days": 5,
+    "upward_threshold": 0.01,
+    "downward_threshold": -0.01,
+    "accuracy": 0.321256038647343,
+    "majority_baseline_accuracy": 0.41739130434782606,
+    "training_records": 8200,
+    "testing_records": 2070,
+    "split_date": "2026-01-23",
+    "stocks": [
+        "INFY.NS",
+        "TCS.NS",
+        "HCLTECH.NS",
+        "WIPRO.NS",
+        "RELIANCE.NS",
+        "HDFCBANK.NS",
+        "ICICIBANK.NS",
+        "SBIN.NS",
+        "ITC.NS",
+        "LT.NS"
+    ],
+    "feature_importance": {
+        "Historical_Volatility": 0.11154405705945004,
+        "SMA200_Ratio": 0.10218333975132578,
+        "MACD_Histogram": 0.08478957842125823,
+        "RSI": 0.07803488983865903,
+        "MACD_Signal": 0.0777572695363023,
+        "EMA50_Ratio": 0.07263173811885264,
+        "Return_5D": 0.07072328860939943,
+        "SMA50_Ratio": 0.0696852019509425,
+        "MACD": 0.06906278104744548,
+        "SMA20_Ratio": 0.06784058006537669,
+        "Volume_Ratio": 0.06625781748562341,
+        "EMA20_Ratio": 0.0654950519831157,
+        "Return_1D": 0.06399440613224879
+    }
+}

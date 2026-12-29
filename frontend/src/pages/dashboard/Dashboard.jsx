@@ -14,11 +14,17 @@ import {
   BarChart3,
   UserCircle,
   ArrowUpRight,
+  Brain,
+  CandlestickChart,
+  Newspaper,
+  ShieldCheck,
+  Network,
 } from 'lucide-react'
 
 import { useAuth } from '../../context/AuthContext'
 import api from '../../services/api'
 import PreferencesSection from './PreferencesSection'
+import StockComparison from './StockComparison'
 
 function Dashboard() {
   const { user, token, logout } = useAuth()
@@ -402,6 +408,12 @@ function Dashboard() {
       icon: History,
       href: '#history',
     },
+    { name: 'Fundamental Analysis', icon: BarChart3, agent: 'fundamental' },
+    { name: 'Fundamental ML', icon: Brain, agent: 'fundamentalMl' },
+    { name: 'Technical Analysis', icon: CandlestickChart, agent: 'technical' },
+    { name: 'News & Sentiment', icon: Newspaper, agent: 'news' },
+    { name: 'Risk Analysis', icon: ShieldCheck, agent: 'risk' },
+    { name: 'Supervisor Agent', icon: Network, agent: 'supervisor' },
     {
       name: 'Preferences',
       icon: Settings,
@@ -469,7 +481,18 @@ function Dashboard() {
               return (
                 <a
                   key={item.name}
-                  href={item.href}
+                  href={item.agent ? (stockTicker.trim() ? `/stock/${encodeURIComponent(stockTicker.trim().toUpperCase())}?agent=${item.agent}` : '#stock-search') : item.href}
+                  onClick={(event) => {
+                    if (!item.agent) return
+                    event.preventDefault()
+                    const ticker = stockTicker.trim().toUpperCase()
+                    if (!ticker) {
+                      document.getElementById('stock-search')?.scrollIntoView({ behavior: 'smooth' })
+                      setResearchActionError('Select or enter a stock ticker first, then choose an agent.')
+                      return
+                    }
+                    navigate(`/stock/${encodeURIComponent(ticker)}?agent=${item.agent}`)
+                  }}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${
                     item.active
                       ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20'
@@ -860,19 +883,17 @@ function Dashboard() {
               ) : (
                 <div className="space-y-3">
                   {researchHistory.map((task) => (
-                    <Link
+                    <div
                       key={task.task_id}
-                      to={getResearchStockDetailsPath(task)}
-                      className="group flex justify-between items-center gap-3 border-b border-slate-800 px-3 py-4 rounded-lg hover:bg-slate-800/70 hover:border-cyan-500/40 transition"
-                      title={`Open complete ${task.ticker} stock analysis`}
+                      className="flex justify-between items-center gap-3 border-b border-slate-800 px-3 py-4 rounded-lg hover:bg-slate-800/50 transition"
                     >
                       <div>
-                        <p className="font-medium text-white group-hover:text-cyan-400 transition">
+                        <p className="font-medium text-white">
                           {task.ticker}
                         </p>
 
                         <p className="text-xs text-slate-500 mt-1">
-                          {task.market} · {task.requested_period}
+                          {task.market} · {task.requested_period} · Task #{task.task_id}
                         </p>
 
                         <p className="text-xs text-slate-500 mt-1">
@@ -895,17 +916,31 @@ function Dashboard() {
                           {task.status}
                         </span>
 
-                        <span className="flex items-center gap-1 text-xs text-cyan-400">
-                          View Details
-                          <ArrowUpRight size={15} />
-                        </span>
+                        <div className="flex items-center gap-3">
+                          <Link
+                            to={`/report/${task.task_id}`}
+                            className="flex items-center gap-1 text-xs font-medium text-cyan-400 hover:text-cyan-300"
+                          >
+                            View Report
+                            <ArrowUpRight size={14} />
+                          </Link>
+                          <Link
+                            to={getResearchStockDetailsPath(task)}
+                            className="flex items-center gap-1 text-xs text-slate-400 hover:text-white"
+                          >
+                            Stock Details
+                          </Link>
+                        </div>
                       </div>
-                    </Link>
+                    </div>
                   ))}
                 </div>
               )}
             </div>
           </section>
+
+          {/* Stock Comparison */}
+          <StockComparison />
 
           {/* User Preferences */}
           <PreferencesSection />

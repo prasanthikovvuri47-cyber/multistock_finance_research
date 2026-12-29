@@ -10,6 +10,7 @@ from app.routes.stock import router as stock_router
 from app.routes.watchlist import router as watchlist_router
 from app.routes.preference import router as preference_router
 from app.routes.research import router as research_router
+from app.routes.agents import router as agents_router
 
 
 app = FastAPI(
@@ -68,3 +69,5 @@ app.include_router(stock_router)
 app.include_router(watchlist_router)
 app.include_router(preference_router)
 app.include_router(research_router)
+
+app.include_router(agents_router)

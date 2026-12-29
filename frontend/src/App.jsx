@@ -5,6 +5,9 @@ import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import Dashboard from './pages/dashboard/Dashboard'
 import StockDetails from './pages/dashboard/StockDetails'
+import Agents from './pages/Agents'
+import AgentDetail from './pages/AgentDetail'
+import Report from './pages/Report'
 import ProtectedRoute from './routes/ProtectedRoute'
 
 function App() {
@@ -41,6 +44,78 @@ function App() {
           element={
             <ProtectedRoute>
               <StockDetails />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/report/:taskId"
+          element={
+            <ProtectedRoute>
+              <Report />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/fundamental"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="fundamental" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/fundamental-ml"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="fundamental-ml" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/technical"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="technical" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/news"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="news" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/risk"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="risk" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:taskId/agents/har-rv"
+          element={
+            <ProtectedRoute>
+              <AgentDetail agentKey="har-rv" />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/research/:symbol/agents"
+          element={
+            <ProtectedRoute>
+              <Agents />
             </ProtectedRoute>
           }
         />

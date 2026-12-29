@@ -1,42 +1,55 @@
-
 from datetime import datetime, timezone
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.models.research_task import ResearchTask
-from app.services.stock_data_service import get_stock_analysis
+from app.services.supervisor_graph import run_supervised_research
 
 
-# Convert ticker according to selected market
 def prepare_stock_symbol(ticker: str, market: str) -> str:
+    """Convert a user-entered ticker into the provider's expected symbol."""
+    normalized_ticker = ticker.strip().upper()
+    normalized_market = market.strip().upper()
 
-    ticker = ticker.strip().upper()
+    if not normalized_ticker:
+        raise ValueError("Ticker cannot be empty.")
 
-    if "." in ticker or ticker.startswith("^"):
-        return ticker
+    # Preserve already-qualified symbols and index symbols.
+    if "." in normalized_ticker or normalized_ticker.startswith("^"):
+        return normalized_ticker
 
-    if market == "NSE":
-        return ticker + ".NS"
+    if normalized_market == "NSE":
+        return f"{normalized_ticker}.NS"
+    if normalized_market == "BSE":
+        return f"{normalized_ticker}.BO"
 
-    if market == "BSE":
-        return ticker + ".BO"
-
-    return ticker
+    # US symbols are normally used without an exchange suffix by yfinance.
+    return normalized_ticker
 
 
-# Execute stock research
+def _task_status_from_report(report: dict[str, Any]) -> str:
+    """Map the supervisor's result into a task status understood by the API."""
+    report_status = str(report.get("status", "")).strip().lower()
+
+    if report_status == "completed":
+        return "Completed"
+    if report_status == "partial":
+        return "Partial"
+    return "Failed"
+
+
 def execute_research_task(
     task_id: int,
     user_id: int,
-    db: Session
+    db: Session,
 ):
-
-    # Step 1: Find research task
+    """Execute an existing task and persist its supervisor research report."""
     task = (
         db.query(ResearchTask)
         .filter(
             ResearchTask.task_id == task_id,
-            ResearchTask.user_id == user_id
+            ResearchTask.user_id == user_id,
         )
         .first()
     )
@@ -44,7 +57,6 @@ def execute_research_task(
     if task is None:
         return None
 
-    # Step 2: Change status to Processing
     task.status = "Processing"
     task.completed_at = None
 
@@ -52,56 +64,54 @@ def execute_research_task(
         db.commit()
         db.refresh(task)
 
-        # Step 3: Prepare stock symbol
-        symbol = prepare_stock_symbol(
-            task.ticker,
-            task.market
-        )
+        symbol = prepare_stock_symbol(task.ticker, task.market)
 
-        # Step 4: Fetch stock data and perform analysis
-        analysis = get_stock_analysis(
+        report = run_supervised_research(
             symbol=symbol,
-            period=task.requested_period
+            period=task.requested_period or "1y",
+            interval="1d",
         )
 
-        # Step 5: Save analysis summary
-        task.report = {
-            "symbol": analysis["symbol"],
-            "period": analysis["period"],
-            "summary": analysis["summary"]
-        }
+        if not isinstance(report, dict):
+            raise TypeError(
+                "Supervisor returned an invalid report; expected a dictionary."
+            )
 
-        # Step 6: Mark task as Completed
-        task.status = "Completed"
+        task.report = report
+        task.status = _task_status_from_report(report)
         task.completed_at = datetime.now(timezone.utc)
 
         db.commit()
         db.refresh(task)
-
         return task
 
     except Exception as error:
-
-        # Step 7: Mark task as Failed
         db.rollback()
 
+        # Reload the task after rollback because the SQLAlchemy state may have
+        # expired or reverted during the transaction.
         task = (
             db.query(ResearchTask)
             .filter(
                 ResearchTask.task_id == task_id,
-                ResearchTask.user_id == user_id
+                ResearchTask.user_id == user_id,
             )
             .first()
         )
 
-        if task is not None:
-            task.status = "Failed"
-            task.completed_at = datetime.now(timezone.utc)
-            task.report = {
-                "error": str(error)
-            }
+        if task is None:
+            return None
 
-            db.commit()
-            db.refresh(task)
+        task.status = "Failed"
+        task.completed_at = datetime.now(timezone.utc)
+        task.report = {
+            "symbol": prepare_stock_symbol(task.ticker, task.market),
+            "status": "failed",
+            "error": f"{type(error).__name__}: {error}",
+            "workflow": "LangGraph Supervisor",
+            "generated_at": datetime.now(timezone.utc).isoformat(),
+        }
 
+        db.commit()
+        db.refresh(task)
         return task
