@@ -1,0 +1,384 @@
+{
+    "horizon": 10,
+    "label_method": "volatility_adjusted",
+    "multiplier": 0.5,
+    "features": [
+        "Return_1D",
+        "Return_5D",
+        "Return_10D",
+        "Return_20D",
+        "SMA20_Ratio",
+        "SMA50_Ratio",
+        "SMA200_Ratio",
+        "EMA20_Ratio",
+        "EMA50_Ratio",
+        "RSI",
+        "MACD",
+        "MACD_Signal",
+        "MACD_Histogram",
+        "Historical_Volatility",
+        "Volume_Ratio",
+        "ATR",
+        "ATR_Ratio",
+        "ADX",
+        "Bollinger_Width",
+        "Stochastic_K",
+        "NIFTY_Return_1D",
+        "NIFTY_Return_5D",
+        "NIFTY_Return_20D",
+        "BANKNIFTY_Return_1D",
+        "BANKNIFTY_Return_5D",
+        "India_VIX",
+        "India_VIX_Change_1D",
+        "India_VIX_Change_5D"
+    ],
+    "validation_results": {
+        "RandomForest": {
+            "validation": {
+                "accuracy": 0.355871223869487,
+                "balanced_accuracy": 0.36160173703469495,
+                "macro_f1": 0.3514443632932527,
+                "confusion_matrix": [
+                    [
+                        1923,
+                        1099,
+                        1184
+                    ],
+                    [
+                        2604,
+                        2459,
+                        1527
+                    ],
+                    [
+                        2511,
+                        1459,
+                        1355
+                    ]
+                ],
+                "classification_report": {
+                    "Downward": {
+                        "precision": 0.273231031543052,
+                        "recall": 0.4572039942938659,
+                        "f1-score": 0.34204909284951973,
+                        "support": 4206.0
+                    },
+                    "Sideways": {
+                        "precision": 0.4901335459437911,
+                        "recall": 0.3731411229135053,
+                        "f1-score": 0.42370983027483416,
+                        "support": 6590.0
+                    },
+                    "Upward": {
+                        "precision": 0.33325135268076733,
+                        "recall": 0.2544600938967136,
+                        "f1-score": 0.2885741667554041,
+                        "support": 5325.0
+                    },
+                    "accuracy": 0.355871223869487,
+                    "macro avg": {
+                        "precision": 0.36553864338920344,
+                        "recall": 0.36160173703469495,
+                        "f1-score": 0.3514443632932527,
+                        "support": 16121.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.38172279880061694,
+                        "recall": 0.355871223869487,
+                        "f1-score": 0.3577671176731446,
+                        "support": 16121.0
+                    }
+                }
+            },
+            "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/volatility_candidates/randomforest_10d.joblib",
+            "training_seconds": 17.31
+        },
+        "XGBoost": {
+            "validation": {
+                "accuracy": 0.3666025680789033,
+                "balanced_accuracy": 0.36250074222081796,
+                "macro_f1": 0.3584242601305088,
+                "confusion_matrix": [
+                    [
+                        1611,
+                        1364,
+                        1231
+                    ],
+                    [
+                        2144,
+                        2853,
+                        1593
+                    ],
+                    [
+                        2157,
+                        1722,
+                        1446
+                    ]
+                ],
+                "classification_report": {
+                    "Downward": {
+                        "precision": 0.27249661705006767,
+                        "recall": 0.3830242510699001,
+                        "f1-score": 0.31844237991697966,
+                        "support": 4206.0
+                    },
+                    "Sideways": {
+                        "precision": 0.48038390301397543,
+                        "recall": 0.4329286798179059,
+                        "f1-score": 0.45542341767100325,
+                        "support": 6590.0
+                    },
+                    "Upward": {
+                        "precision": 0.33864168618266977,
+                        "recall": 0.27154929577464787,
+                        "f1-score": 0.3014069828035435,
+                        "support": 5325.0
+                    },
+                    "accuracy": 0.3666025680789033,
+                    "macro avg": {
+                        "precision": 0.363840735415571,
+                        "recall": 0.36250074222081796,
+                        "f1-score": 0.3584242601305088,
+                        "support": 16121.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.3793262000556665,
+                        "recall": 0.3666025680789033,
+                        "f1-score": 0.3688109395081941,
+                        "support": 16121.0
+                    }
+                }
+            },
+            "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/volatility_candidates/xgboost_10d.joblib",
+            "training_seconds": 3.27
+        },
+        "LightGBM": {
+            "validation": {
+                "accuracy": 0.36709881520997456,
+                "balanced_accuracy": 0.3623319846881519,
+                "macro_f1": 0.3600548777556643,
+                "confusion_matrix": [
+                    [
+                        1534,
+                        1298,
+                        1374
+                    ],
+                    [
+                        2012,
+                        2802,
+                        1776
+                    ],
+                    [
+                        2051,
+                        1692,
+                        1582
+                    ]
+                ],
+                "classification_report": {
+                    "Downward": {
+                        "precision": 0.2740753975343934,
+                        "recall": 0.364717070851165,
+                        "f1-score": 0.31296541874936246,
+                        "support": 4206.0
+                    },
+                    "Sideways": {
+                        "precision": 0.4837707182320442,
+                        "recall": 0.4251896813353566,
+                        "f1-score": 0.452592472944597,
+                        "support": 6590.0
+                    },
+                    "Upward": {
+                        "precision": 0.3343195266272189,
+                        "recall": 0.29708920187793425,
+                        "f1-score": 0.3146067415730337,
+                        "support": 5325.0
+                    },
+                    "accuracy": 0.36709881520997456,
+                    "macro avg": {
+                        "precision": 0.36405521413121883,
+                        "recall": 0.3623319846881519,
+                        "f1-score": 0.3600548777556643,
+                        "support": 16121.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.379694909401946,
+                        "recall": 0.36709881520997456,
+                        "f1-score": 0.3705848177433855,
+                        "support": 16121.0
+                    }
+                }
+            },
+            "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/volatility_candidates/lightgbm_10d.joblib",
+            "training_seconds": 2.91
+        },
+        "CatBoost": {
+            "validation": {
+                "accuracy": 0.35605731654363876,
+                "balanced_accuracy": 0.35446514003957724,
+                "macro_f1": 0.35013620100722703,
+                "confusion_matrix": [
+                    [
+                        1634,
+                        1331,
+                        1241
+                    ],
+                    [
+                        2376,
+                        2668,
+                        1546
+                    ],
+                    [
+                        2338,
+                        1549,
+                        1438
+                    ]
+                ],
+                "classification_report": {
+                    "Downward": {
+                        "precision": 0.25740390674228103,
+                        "recall": 0.38849262957679503,
+                        "f1-score": 0.30964563198787187,
+                        "support": 4206.0
+                    },
+                    "Sideways": {
+                        "precision": 0.4808940158615717,
+                        "recall": 0.404855842185129,
+                        "f1-score": 0.43961113857307627,
+                        "support": 6590.0
+                    },
+                    "Upward": {
+                        "precision": 0.34035502958579883,
+                        "recall": 0.27004694835680754,
+                        "f1-score": 0.30115183246073296,
+                        "support": 5325.0
+                    },
+                    "accuracy": 0.35605731654363876,
+                    "macro avg": {
+                        "precision": 0.35955098406321717,
+                        "recall": 0.35446514003957724,
+                        "f1-score": 0.35013620100722703,
+                        "support": 16121.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.3761629507369376,
+                        "recall": 0.35605731654363876,
+                        "f1-score": 0.35996777117988743,
+                        "support": 16121.0
+                    }
+                }
+            },
+            "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/volatility_candidates/catboost_10d.joblib",
+            "training_seconds": 4.26
+        }
+    },
+    "selected_model": "LightGBM",
+    "test_results": {
+        "accuracy": 0.38607442977190876,
+        "balanced_accuracy": 0.38026332172852545,
+        "macro_f1": 0.3804630062707237,
+        "confusion_matrix": [
+            [
+                1489,
+                1361,
+                1913
+            ],
+            [
+                1435,
+                2782,
+                2252
+            ],
+            [
+                1545,
+                1722,
+                2161
+            ]
+        ],
+        "classification_report": {
+            "Downward": {
+                "precision": 0.3331841575296487,
+                "recall": 0.3126180978374974,
+                "f1-score": 0.3225736568457539,
+                "support": 4763.0
+            },
+            "Sideways": {
+                "precision": 0.4743393009377664,
+                "recall": 0.4300510125212552,
+                "f1-score": 0.45111075077022866,
+                "support": 6469.0
+            },
+            "Upward": {
+                "precision": 0.3416060701865318,
+                "recall": 0.39812085482682386,
+                "f1-score": 0.3677046111961885,
+                "support": 5428.0
+            },
+            "accuracy": 0.38607442977190876,
+            "macro avg": {
+                "precision": 0.3830431762179823,
+                "recall": 0.38026332172852545,
+                "f1-score": 0.3804630062707237,
+                "support": 16660.0
+            },
+            "weighted avg": {
+                "precision": 0.39073798493713213,
+                "recall": 0.38607442977190876,
+                "f1-score": 0.3871881394875058,
+                "support": 16660.0
+            }
+        }
+    },
+    "test_majority_baseline": {
+        "accuracy": 0.3882953181272509,
+        "balanced_accuracy": 0.3333333333333333,
+        "macro_f1": 0.18646144090391573,
+        "confusion_matrix": [
+            [
+                0,
+                4763,
+                0
+            ],
+            [
+                0,
+                6469,
+                0
+            ],
+            [
+                0,
+                5428,
+                0
+            ]
+        ],
+        "classification_report": {
+            "Downward": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 4763.0
+            },
+            "Sideways": {
+                "precision": 0.3882953181272509,
+                "recall": 1.0,
+                "f1-score": 0.5593843227117472,
+                "support": 6469.0
+            },
+            "Upward": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1-score": 0.0,
+                "support": 5428.0
+            },
+            "accuracy": 0.3882953181272509,
+            "macro avg": {
+                "precision": 0.12943177270908363,
+                "recall": 0.3333333333333333,
+                "f1-score": 0.18646144090391573,
+                "support": 16660.0
+            },
+            "weighted avg": {
+                "precision": 0.15077325407954295,
+                "recall": 0.3882953181272509,
+                "f1-score": 0.21720631354275466,
+                "support": 16660.0
+            }
+        }
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "horizon": "5d",
+    "selected_movement_threshold": 0.47,
+    "direction_threshold": 0.5,
+    "two_stage_metrics": {
+        "accuracy": 0.38251599147121534,
+        "macro_f1": 0.37469085845641475,
+        "balanced_accuracy": 0.3754207303727965
+    },
+    "majority_baseline_metrics": {
+        "accuracy": 0.41565641181845875,
+        "macro_f1": 0.19574260550248157,
+        "balanced_accuracy": 0.3333333333333333
+    },
+    "stage2_low_volatility_cutoff": 0.21259098440780533,
+    "stage2_high_volatility_cutoff": 0.3000850758107401,
+    "validation_observations": 16415,
+    "test_data_used": false
+}

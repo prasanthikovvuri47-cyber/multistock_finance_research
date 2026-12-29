@@ -1,0 +1,59 @@
+{
+    "horizon": "5d",
+    "feature_count": 29,
+    "inner_training_rows": 44105,
+    "inner_validation_rows": 6312,
+    "outer_validation_rows": 3280,
+    "selected_threshold": 0.48,
+    "selected_threshold_metrics": {
+        "threshold": 0.48,
+        "accuracy": 0.4676829268292683,
+        "balanced_accuracy": 0.4647920688658217,
+        "macro_f1": 0.4645221421507979,
+        "roc_auc": 0.48376449082752765
+    },
+    "default_threshold_metrics": {
+        "threshold": 0.5,
+        "accuracy": 0.4801829268292683,
+        "balanced_accuracy": 0.48575119144213463,
+        "macro_f1": 0.47776899673171397,
+        "roc_auc": 0.48376449082752765
+    },
+    "majority_baseline": {
+        "accuracy": 0.5289634146341463,
+        "balanced_accuracy": 0.5,
+        "macro_f1": 0.3459621136590229
+    },
+    "best_iteration": 104,
+    "features": [
+        "Horizon",
+        "Return_1D",
+        "Return_5D",
+        "Return_10D",
+        "Return_20D",
+        "SMA20_Ratio",
+        "SMA50_Ratio",
+        "SMA200_Ratio",
+        "EMA20_Ratio",
+        "EMA50_Ratio",
+        "RSI",
+        "MACD",
+        "MACD_Signal",
+        "MACD_Histogram",
+        "Historical_Volatility",
+        "Volume_Ratio",
+        "ATR",
+        "ATR_Ratio",
+        "ADX",
+        "Bollinger_Width",
+        "Stochastic_K",
+        "NIFTY_Return_1D",
+        "NIFTY_Return_5D",
+        "NIFTY_Return_20D",
+        "BANKNIFTY_Return_1D",
+        "BANKNIFTY_Return_5D",
+        "India_VIX",
+        "India_VIX_Change_1D",
+        "India_VIX_Change_5D"
+    ]
+}

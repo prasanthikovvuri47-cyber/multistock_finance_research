@@ -1,0 +1,98 @@
+[
+    {
+        "horizon": 5,
+        "validation_start": "2024-03-15",
+        "test_start": "2025-07-31",
+        "splits": {
+            "train": {
+                "rows": 74870,
+                "checked": 74870,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2024-03-14"
+            },
+            "validation": {
+                "rows": 16415,
+                "checked": 16415,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2025-07-30"
+            },
+            "test": {
+                "rows": 16709,
+                "checked": 16709,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2026-12-24"
+            }
+        },
+        "status": "PASSED"
+    },
+    {
+        "horizon": 10,
+        "validation_start": "2024-03-12",
+        "test_start": "2025-07-25",
+        "splits": {
+            "train": {
+                "rows": 74478,
+                "checked": 74478,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2024-03-11"
+            },
+            "validation": {
+                "rows": 16121,
+                "checked": 16121,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2025-07-24"
+            },
+            "test": {
+                "rows": 16660,
+                "checked": 16660,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2026-12-24"
+            }
+        },
+        "status": "PASSED"
+    },
+    {
+        "horizon": 20,
+        "validation_start": "2024-02-29",
+        "test_start": "2025-07-15",
+        "splits": {
+            "train": {
+                "rows": 73645,
+                "checked": 73645,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2024-02-28"
+            },
+            "validation": {
+                "rows": 15582,
+                "checked": 15582,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2025-07-14"
+            },
+            "test": {
+                "rows": 16562,
+                "checked": 16562,
+                "crossing_targets": 0,
+                "missing_endpoint_rows": 0,
+                "missing_symbols": [],
+                "maximum_target_endpoint": "2026-12-24"
+            }
+        },
+        "status": "PASSED"
+    }
+]

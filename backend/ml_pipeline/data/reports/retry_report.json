@@ -1,0 +1,50 @@
+{
+    "recovered": [
+        {
+            "symbol": "HDFCBANK.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "ICICIBANK.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "SBIN.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "AXISBANK.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "KOTAKBANK.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "INDUSINDBK.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "BANKBARODA.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "BAJFINANCE.NS",
+            "message": "2471 rows downloaded"
+        },
+        {
+            "symbol": "BAJAJFINSV.NS",
+            "message": "2471 rows downloaded"
+        }
+    ],
+    "failed": [
+        {
+            "symbol": "LTIM.NS",
+            "error": "Failed after 3 attempts"
+        },
+        {
+            "symbol": "TATAMOTORS.NS",
+            "error": "Failed after 3 attempts"
+        }
+    ]
+}

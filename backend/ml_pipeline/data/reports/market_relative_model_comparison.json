@@ -1,0 +1,308 @@
+[
+    {
+        "horizon": 5,
+        "experiment": "volatility_only",
+        "selected_model": "XGBoost",
+        "number_of_features": 28,
+        "train_rows": 74776,
+        "validation_rows": 16366,
+        "test_rows": 16660,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.3744959061468899,
+                "validation_balanced_accuracy": 0.3689088595197056,
+                "validation_macro_f1": 0.36762061033094723,
+                "validation_weighted_f1": 0.3791795962628343
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.38634974948063056,
+                "validation_balanced_accuracy": 0.3761626291537004,
+                "validation_macro_f1": 0.3759626499437694,
+                "validation_weighted_f1": 0.38882085227953317
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.3825003055114261,
+                "validation_balanced_accuracy": 0.3703942242775841,
+                "validation_macro_f1": 0.37061954602412245,
+                "validation_weighted_f1": 0.3846505818121101
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.3801173163876329,
+                "validation_balanced_accuracy": 0.37634212252834304,
+                "validation_macro_f1": 0.37370356104795405,
+                "validation_weighted_f1": 0.3842925095373644
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.3923169267707083,
+            "balanced_accuracy": 0.3836032473493045,
+            "macro_f1": 0.38351353591525505,
+            "weighted_f1": 0.394763560956137
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/volatility_only_5d_XGBoost.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    },
+    {
+        "horizon": 5,
+        "experiment": "market_relative",
+        "selected_model": "XGBoost",
+        "number_of_features": 37,
+        "train_rows": 74776,
+        "validation_rows": 16366,
+        "test_rows": 16660,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.3797507026762801,
+                "validation_balanced_accuracy": 0.3741038111593183,
+                "validation_macro_f1": 0.37288473436371783,
+                "validation_weighted_f1": 0.3843137246782163
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.39239887571795184,
+                "validation_balanced_accuracy": 0.38153105481800825,
+                "validation_macro_f1": 0.38149860073945474,
+                "validation_weighted_f1": 0.394403357980548
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.390321398020286,
+                "validation_balanced_accuracy": 0.37859512773880866,
+                "validation_macro_f1": 0.3786957118225218,
+                "validation_weighted_f1": 0.39210923712101736
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.3832946352193572,
+                "validation_balanced_accuracy": 0.37846843351555554,
+                "validation_macro_f1": 0.37580924258304593,
+                "validation_weighted_f1": 0.38683890827950335
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.3941176470588235,
+            "balanced_accuracy": 0.38464851315871756,
+            "macro_f1": 0.3846274699620095,
+            "weighted_f1": 0.39633462464460006
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/market_relative_5d_XGBoost.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    },
+    {
+        "horizon": 10,
+        "experiment": "volatility_only",
+        "selected_model": "XGBoost",
+        "number_of_features": 28,
+        "train_rows": 74384,
+        "validation_rows": 16072,
+        "test_rows": 16611,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.3542807366849179,
+                "validation_balanced_accuracy": 0.3609575403958625,
+                "validation_macro_f1": 0.35070393092980684,
+                "validation_weighted_f1": 0.35662910009017934
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.3667247386759582,
+                "validation_balanced_accuracy": 0.3626866936708069,
+                "validation_macro_f1": 0.3580263607237682,
+                "validation_weighted_f1": 0.36848161078151215
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.36597809855649577,
+                "validation_balanced_accuracy": 0.36051366571299753,
+                "validation_macro_f1": 0.35750012595520264,
+                "validation_weighted_f1": 0.3685366591278442
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.3550273768043803,
+                "validation_balanced_accuracy": 0.3703192817098843,
+                "validation_macro_f1": 0.34828393349233616,
+                "validation_weighted_f1": 0.35127363700139586
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.3838420323881765,
+            "balanced_accuracy": 0.379122624967173,
+            "macro_f1": 0.37958653867908415,
+            "weighted_f1": 0.3863135899230859
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/volatility_only_10d_XGBoost.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    },
+    {
+        "horizon": 10,
+        "experiment": "market_relative",
+        "selected_model": "XGBoost",
+        "number_of_features": 37,
+        "train_rows": 74384,
+        "validation_rows": 16072,
+        "test_rows": 16611,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.36100049776007964,
+                "validation_balanced_accuracy": 0.3694489833894508,
+                "validation_macro_f1": 0.3562760856842819,
+                "validation_weighted_f1": 0.36169622716941624
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.36983573917371826,
+                "validation_balanced_accuracy": 0.36829513173934414,
+                "validation_macro_f1": 0.3611675756550176,
+                "validation_weighted_f1": 0.3702341997258067
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.36591587854654056,
+                "validation_balanced_accuracy": 0.362946939447248,
+                "validation_macro_f1": 0.35798294365833133,
+                "validation_weighted_f1": 0.36751720298849755
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.34656545545047285,
+                "validation_balanced_accuracy": 0.3629921841597928,
+                "validation_macro_f1": 0.34146316836038904,
+                "validation_weighted_f1": 0.3439602795329217
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.3840226356029137,
+            "balanced_accuracy": 0.3802087639963014,
+            "macro_f1": 0.38050758344060354,
+            "weighted_f1": 0.38657408825526113
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/market_relative_10d_XGBoost.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    },
+    {
+        "horizon": 20,
+        "experiment": "volatility_only",
+        "selected_model": "LightGBM",
+        "number_of_features": 28,
+        "train_rows": 73551,
+        "validation_rows": 15533,
+        "test_rows": 16513,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.35176720530483485,
+                "validation_balanced_accuracy": 0.378137006253446,
+                "validation_macro_f1": 0.35003036154938344,
+                "validation_weighted_f1": 0.35207839043275635
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.35517929569304063,
+                "validation_balanced_accuracy": 0.3790519217552377,
+                "validation_macro_f1": 0.3501901088199812,
+                "validation_weighted_f1": 0.3536205448233157
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.3597502092319578,
+                "validation_balanced_accuracy": 0.3767069385056731,
+                "validation_macro_f1": 0.35476206225466217,
+                "validation_weighted_f1": 0.3610926015241547
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.34365544324985514,
+                "validation_balanced_accuracy": 0.37869187602359694,
+                "validation_macro_f1": 0.3373863268736516,
+                "validation_weighted_f1": 0.3374494646219869
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.35372131048265004,
+            "balanced_accuracy": 0.3475357481109788,
+            "macro_f1": 0.34561288993614586,
+            "weighted_f1": 0.3518213915232387
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/volatility_only_20d_LightGBM.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    },
+    {
+        "horizon": 20,
+        "experiment": "market_relative",
+        "selected_model": "LightGBM",
+        "number_of_features": 37,
+        "train_rows": 73551,
+        "validation_rows": 15533,
+        "test_rows": 16513,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "validation_accuracy": 0.35369857722268716,
+                "validation_balanced_accuracy": 0.3777553310790867,
+                "validation_macro_f1": 0.3511935208212789,
+                "validation_weighted_f1": 0.35446510147044563
+            },
+            {
+                "model": "XGBoost",
+                "validation_accuracy": 0.35562994914053947,
+                "validation_balanced_accuracy": 0.37618794632723235,
+                "validation_macro_f1": 0.3509007459779909,
+                "validation_weighted_f1": 0.35609385131108967
+            },
+            {
+                "model": "LightGBM",
+                "validation_accuracy": 0.36329105774802034,
+                "validation_balanced_accuracy": 0.380485553133934,
+                "validation_macro_f1": 0.35823336900534475,
+                "validation_weighted_f1": 0.36456381443600333
+            },
+            {
+                "model": "CatBoost",
+                "validation_accuracy": 0.34552243610377903,
+                "validation_balanced_accuracy": 0.3870643457251098,
+                "validation_macro_f1": 0.337302080431475,
+                "validation_weighted_f1": 0.33452592951248533
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.3549324774420154,
+            "balanced_accuracy": 0.3482420902010919,
+            "macro_f1": 0.3459060212180531,
+            "weighted_f1": 0.35253129926248766
+        },
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/market_relative_candidates/market_relative_20d_LightGBM.joblib",
+        "classes": [
+            "Downward",
+            "Sideways",
+            "Upward"
+        ]
+    }
+]

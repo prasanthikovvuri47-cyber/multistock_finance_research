@@ -1,0 +1,143 @@
+[
+    {
+        "horizon": 5,
+        "selected_model": "CatBoost",
+        "features": 28,
+        "train_rows": 44105,
+        "validation_rows": 9592,
+        "test_rows": 9776,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "accuracy": 0.4898874061718098,
+                "balanced_accuracy": 0.4924053876957444,
+                "macro_f1": 0.48988274336232684,
+                "weighted_f1": 0.4899978665205957
+            },
+            {
+                "model": "XGBoost",
+                "accuracy": 0.5262718932443703,
+                "balanced_accuracy": 0.5115190308834888,
+                "macro_f1": 0.49837566702290326,
+                "weighted_f1": 0.5072057722282837
+            },
+            {
+                "model": "LightGBM",
+                "accuracy": 0.5055254378648875,
+                "balanced_accuracy": 0.5044999329353523,
+                "macro_f1": 0.5042157487273115,
+                "weighted_f1": 0.5061178530325942
+            },
+            {
+                "model": "CatBoost",
+                "accuracy": 0.5059424520433695,
+                "balanced_accuracy": 0.507986944865165,
+                "macro_f1": 0.5058876685023608,
+                "weighted_f1": 0.5062760349910955
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.5326309328968903,
+            "balanced_accuracy": 0.5315367622068653,
+            "macro_f1": 0.5314002245613225,
+            "weighted_f1": 0.5321666537044306
+        },
+        "baseline_accuracy": 0.5159574468085106,
+        "baseline_macro_f1": 0.34035087719298246,
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/binary_direction_candidates/binary_5d_CatBoost.joblib"
+    },
+    {
+        "horizon": 10,
+        "selected_model": "LightGBM",
+        "features": 28,
+        "train_rows": 45014,
+        "validation_rows": 9531,
+        "test_rows": 10191,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "accuracy": 0.46721225474766553,
+                "balanced_accuracy": 0.4803998982004246,
+                "macro_f1": 0.46554080998745173,
+                "weighted_f1": 0.46203171676666516
+            },
+            {
+                "model": "XGBoost",
+                "accuracy": 0.48819641170915956,
+                "balanced_accuracy": 0.46825266386717834,
+                "macro_f1": 0.46094424149881563,
+                "weighted_f1": 0.4751743761070167
+            },
+            {
+                "model": "LightGBM",
+                "accuracy": 0.47581575910187807,
+                "balanced_accuracy": 0.48290336407412615,
+                "macro_f1": 0.47580869024861816,
+                "weighted_f1": 0.47558268891153693
+            },
+            {
+                "model": "CatBoost",
+                "accuracy": 0.47161892770957925,
+                "balanced_accuracy": 0.483244392651678,
+                "macro_f1": 0.4706725651349741,
+                "weighted_f1": 0.4680448238918397
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.49896967912864293,
+            "balanced_accuracy": 0.4954896160544829,
+            "macro_f1": 0.4952657930281186,
+            "weighted_f1": 0.4980871953841881
+        },
+        "baseline_accuracy": 0.5326268275929742,
+        "baseline_macro_f1": 0.3475254497727127,
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/binary_direction_candidates/binary_10d_LightGBM.joblib"
+    },
+    {
+        "horizon": 20,
+        "selected_model": "XGBoost",
+        "features": 28,
+        "train_rows": 46135,
+        "validation_rows": 8991,
+        "test_rows": 10465,
+        "validation_results": [
+            {
+                "model": "RandomForest",
+                "accuracy": 0.49004560115671225,
+                "balanced_accuracy": 0.514829049554211,
+                "macro_f1": 0.4887763400339771,
+                "weighted_f1": 0.48428576217787145
+            },
+            {
+                "model": "XGBoost",
+                "accuracy": 0.5161828495161829,
+                "balanced_accuracy": 0.5019195193985496,
+                "macro_f1": 0.50189033032601,
+                "weighted_f1": 0.5167646854910947
+            },
+            {
+                "model": "LightGBM",
+                "accuracy": 0.48437326215103993,
+                "balanced_accuracy": 0.5104520019545015,
+                "macro_f1": 0.48263603893621476,
+                "weighted_f1": 0.47735101245733225
+            },
+            {
+                "model": "CatBoost",
+                "accuracy": 0.4788121454788121,
+                "balanced_accuracy": 0.5118760527813446,
+                "macro_f1": 0.4738287283207599,
+                "weighted_f1": 0.4648016240973166
+            }
+        ],
+        "test_metrics": {
+            "accuracy": 0.5092212135690397,
+            "balanced_accuracy": 0.4816457515087652,
+            "macro_f1": 0.44470791692467504,
+            "weighted_f1": 0.46234191306379907
+        },
+        "baseline_accuracy": 0.546583850931677,
+        "baseline_macro_f1": 0.3534136546184739,
+        "model_path": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/models/binary_direction_candidates/binary_20d_XGBoost.joblib"
+    }
+]

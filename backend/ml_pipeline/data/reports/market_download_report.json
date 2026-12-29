@@ -1,0 +1,391 @@
+{
+    "period": "10y",
+    "interval": "1d",
+    "requested_symbols": 53,
+    "successful_count": 42,
+    "failed_count": 11,
+    "successful": [
+        {
+            "symbol": "RELIANCE.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/RELIANCE_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TCS.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TCS_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "INFY.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/INFY_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "HCLTECH.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/HCLTECH_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "WIPRO.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/WIPRO_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TECHM.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TECHM_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "SHRIRAMFIN.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/SHRIRAMFIN_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "RECLTD.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/RECLTD_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "NTPC.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/NTPC_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "POWERGRID.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/POWERGRID_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TATAPOWER.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TATAPOWER_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ONGC.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ONGC_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "COALINDIA.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/COALINDIA_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "BPCL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/BPCL_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "IOC.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/IOC_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "HINDUNILVR.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/HINDUNILVR_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ITC.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ITC_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "NESTLEIND.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/NESTLEIND_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TITAN.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TITAN_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ASIANPAINT.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ASIANPAINT_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "MARUTI.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/MARUTI_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "M&M.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/M&M_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "BAJAJ-AUTO.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/BAJAJ-AUTO_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "EICHERMOT.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/EICHERMOT_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "SUNPHARMA.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/SUNPHARMA_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "DRREDDY.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/DRREDDY_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "CIPLA.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/CIPLA_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "DIVISLAB.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/DIVISLAB_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "APOLLOHOSP.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/APOLLOHOSP_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "BHARTIARTL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/BHARTIARTL_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ULTRACEMCO.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ULTRACEMCO_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "GRASIM.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/GRASIM_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "JSWSTEEL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/JSWSTEEL_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TATASTEEL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TATASTEEL_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "HINDALCO.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/HINDALCO_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ADANIPORTS.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ADANIPORTS_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "ETERNAL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/ETERNAL_NS.csv",
+            "rows": 1341,
+            "first_date": "2021-07-23",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "TRENT.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/TRENT_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "BEL.NS",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/BEL_NS.csv",
+            "rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "^NSEI",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/NSEI.csv",
+            "rows": 2466,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "^NSEBANK",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/NSEBANK.csv",
+            "rows": 2467,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        },
+        {
+            "symbol": "^INDIAVIX",
+            "file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/raw/market/INDIAVIX.csv",
+            "rows": 2451,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24",
+            "invalid_rows_removed": 0
+        }
+    ],
+    "failed": [
+        {
+            "symbol": "LTIM.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "HDFCBANK.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "ICICIBANK.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "SBIN.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "AXISBANK.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "KOTAKBANK.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "INDUSINDBK.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "BANKBARODA.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "BAJFINANCE.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "BAJAJFINSV.NS",
+            "error": "No data returned"
+        },
+        {
+            "symbol": "TATAMOTORS.NS",
+            "error": "No data returned"
+        }
+    ]
+}

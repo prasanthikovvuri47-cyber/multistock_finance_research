@@ -1,0 +1,125 @@
+[
+    {
+        "horizon": 5,
+        "total_dates": 2267,
+        "purge_dates": 5,
+        "splits": {
+            "train": {
+                "rows": 74870,
+                "unique_dates": 1581,
+                "first_date": "2017-10-13",
+                "last_date": "2024-03-06",
+                "class_counts": {
+                    "Upward": 31718,
+                    "Downward": 25784,
+                    "Sideways": 17368
+                }
+            },
+            "validation": {
+                "rows": 16415,
+                "unique_dates": 335,
+                "first_date": "2024-03-15",
+                "last_date": "2025-07-23",
+                "class_counts": {
+                    "Upward": 6604,
+                    "Downward": 5698,
+                    "Sideways": 4113
+                }
+            },
+            "test": {
+                "rows": 16709,
+                "unique_dates": 341,
+                "first_date": "2025-07-31",
+                "last_date": "2026-12-17",
+                "class_counts": {
+                    "Upward": 6227,
+                    "Downward": 5943,
+                    "Sideways": 4539
+                }
+            }
+        },
+        "status": "PASSED"
+    },
+    {
+        "horizon": 10,
+        "total_dates": 2262,
+        "purge_dates": 10,
+        "splits": {
+            "train": {
+                "rows": 74478,
+                "unique_dates": 1573,
+                "first_date": "2017-10-13",
+                "last_date": "2024-02-23",
+                "class_counts": {
+                    "Upward": 35503,
+                    "Downward": 27295,
+                    "Sideways": 11680
+                }
+            },
+            "validation": {
+                "rows": 16121,
+                "unique_dates": 329,
+                "first_date": "2024-03-12",
+                "last_date": "2025-07-10",
+                "class_counts": {
+                    "Upward": 7386,
+                    "Downward": 5962,
+                    "Sideways": 2773
+                }
+            },
+            "test": {
+                "rows": 16660,
+                "unique_dates": 340,
+                "first_date": "2025-07-25",
+                "last_date": "2026-12-10",
+                "class_counts": {
+                    "Upward": 7079,
+                    "Downward": 6561,
+                    "Sideways": 3020
+                }
+            }
+        },
+        "status": "PASSED"
+    },
+    {
+        "horizon": 20,
+        "total_dates": 2252,
+        "purge_dates": 20,
+        "splits": {
+            "train": {
+                "rows": 73645,
+                "unique_dates": 1556,
+                "first_date": "2017-10-13",
+                "last_date": "2024-01-31",
+                "class_counts": {
+                    "Upward": 38649,
+                    "Downward": 27410,
+                    "Sideways": 7586
+                }
+            },
+            "validation": {
+                "rows": 15582,
+                "unique_dates": 318,
+                "first_date": "2024-02-29",
+                "last_date": "2025-06-16",
+                "class_counts": {
+                    "Upward": 7846,
+                    "Downward": 5801,
+                    "Sideways": 1935
+                }
+            },
+            "test": {
+                "rows": 16562,
+                "unique_dates": 338,
+                "first_date": "2025-07-15",
+                "last_date": "2026-11-26",
+                "class_counts": {
+                    "Upward": 7719,
+                    "Downward": 6789,
+                    "Sideways": 2054
+                }
+            }
+        },
+        "status": "PASSED"
+    }
+]

@@ -1,0 +1,9 @@
+{
+    "selected_threshold": 0.5,
+    "selection_metric": "validation_macro_f1",
+    "validation_accuracy": 0.5086530442035029,
+    "validation_macro_f1": 0.5085963818695962,
+    "validation_balanced_accuracy": 0.510697073620545,
+    "model": "CatBoost_Regime_Aware",
+    "horizon": 5
+}

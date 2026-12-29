@@ -1,0 +1,335 @@
+{
+    "stocks_processed": 49,
+    "thresholds": {
+        "downward_below": -0.01,
+        "upward_above": 0.01
+    },
+    "horizons": {
+        "5": {
+            "rows": 108484,
+            "features": 27,
+            "class_distribution": {
+                "Upward": 44647,
+                "Downward": 37684,
+                "Sideways": 26153
+            },
+            "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/technical/training_5d.csv"
+        },
+        "10": {
+            "rows": 108239,
+            "features": 27,
+            "class_distribution": {
+                "Upward": 50161,
+                "Downward": 40413,
+                "Sideways": 17665
+            },
+            "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/technical/training_10d.csv"
+        },
+        "20": {
+            "rows": 107749,
+            "features": 27,
+            "class_distribution": {
+                "Upward": 54958,
+                "Downward": 40905,
+                "Sideways": 11886
+            },
+            "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/technical/training_20d.csv"
+        }
+    },
+    "stocks": [
+        {
+            "symbol": "ADANIPORTS.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "APOLLOHOSP.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ASIANPAINT.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "AXISBANK.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BAJAJ-AUTO.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BAJAJFINSV.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BAJFINANCE.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BANKBARODA.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BEL.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BHARTIARTL.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "BPCL.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "CIPLA.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "COALINDIA.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "DIVISLAB.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "DRREDDY.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "EICHERMOT.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ETERNAL.NS",
+            "raw_rows": 1341,
+            "first_date": "2021-07-23",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "GRASIM.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "HCLTECH.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "HDFCBANK.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "HINDALCO.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "HINDUNILVR.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ICICIBANK.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "INDUSINDBK.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "INFY.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "IOC.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ITC.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "JSWSTEEL.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "KOTAKBANK.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "LTM.NS",
+            "raw_rows": 1002,
+            "first_date": "2022-12-05",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "M&M.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "MARUTI.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "NESTLEIND.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "NTPC.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ONGC.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "POWERGRID.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "RECLTD.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "RELIANCE.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "SBIN.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "SHRIRAMFIN.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "SUNPHARMA.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TATAPOWER.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TATASTEEL.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TCS.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TECHM.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TITAN.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "TRENT.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "ULTRACEMCO.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        },
+        {
+            "symbol": "WIPRO.NS",
+            "raw_rows": 2471,
+            "first_date": "2016-12-26",
+            "last_date": "2026-12-24"
+        }
+    ]
+}

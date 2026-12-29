@@ -1,0 +1,176 @@
+[
+    {
+        "horizon": 5,
+        "splits": {
+            "train": {
+                "original_rows": 74870,
+                "output_rows": 74776,
+                "removed_rows": 94,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/train_5d.csv"
+            },
+            "validation": {
+                "original_rows": 16415,
+                "output_rows": 16366,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/validation_5d.csv"
+            },
+            "test": {
+                "original_rows": 16709,
+                "output_rows": 16660,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/test_5d.csv"
+            }
+        },
+        "volatility_median": 0.2641006762023314,
+        "volatility_75_percentile": 0.3431793838546107
+    },
+    {
+        "horizon": 10,
+        "splits": {
+            "train": {
+                "original_rows": 74478,
+                "output_rows": 74384,
+                "removed_rows": 94,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/train_10d.csv"
+            },
+            "validation": {
+                "original_rows": 16121,
+                "output_rows": 16072,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/validation_10d.csv"
+            },
+            "test": {
+                "original_rows": 16660,
+                "output_rows": 16611,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/test_10d.csv"
+            }
+        },
+        "volatility_median": 0.2641985771282126,
+        "volatility_75_percentile": 0.34327999585343494
+    },
+    {
+        "horizon": 20,
+        "splits": {
+            "train": {
+                "original_rows": 73645,
+                "output_rows": 73551,
+                "removed_rows": 94,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/train_20d.csv"
+            },
+            "validation": {
+                "original_rows": 15582,
+                "output_rows": 15533,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/validation_20d.csv"
+            },
+            "test": {
+                "original_rows": 16562,
+                "output_rows": 16513,
+                "removed_rows": 49,
+                "features_added": [
+                    "BANKNIFTY_Return_20D",
+                    "NIFTY_RS_5D",
+                    "NIFTY_RS_20D",
+                    "BANKNIFTY_RS_5D",
+                    "BANKNIFTY_RS_20D",
+                    "NIFTY_TREND",
+                    "BANKNIFTY_TREND",
+                    "HIGH_VOLATILITY",
+                    "LOW_VOLATILITY"
+                ],
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/market_relative_experiment/test_20d.csv"
+            }
+        },
+        "volatility_median": 0.2637009921076346,
+        "volatility_75_percentile": 0.3431688205685977
+    }
+]

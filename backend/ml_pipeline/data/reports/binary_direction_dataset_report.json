@@ -1,0 +1,110 @@
+[
+    {
+        "horizon": 5,
+        "multiplier": 0.5,
+        "splits": {
+            "train": {
+                "original_rows": 74870,
+                "binary_rows": 44105,
+                "excluded_sideways_rows": 30765,
+                "class_distribution_percent": {
+                    "Upward": 56.04,
+                    "Downward": 43.96
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/train_5d.csv"
+            },
+            "validation": {
+                "original_rows": 16415,
+                "binary_rows": 9592,
+                "excluded_sideways_rows": 6823,
+                "class_distribution_percent": {
+                    "Upward": 53.73,
+                    "Downward": 46.27
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/validation_5d.csv"
+            },
+            "test": {
+                "original_rows": 16709,
+                "binary_rows": 9776,
+                "excluded_sideways_rows": 6933,
+                "class_distribution_percent": {
+                    "Upward": 51.6,
+                    "Downward": 48.4
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/test_5d.csv"
+            }
+        }
+    },
+    {
+        "horizon": 10,
+        "multiplier": 0.5,
+        "splits": {
+            "train": {
+                "original_rows": 74478,
+                "binary_rows": 45014,
+                "excluded_sideways_rows": 29464,
+                "class_distribution_percent": {
+                    "Upward": 58.24,
+                    "Downward": 41.76
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/train_10d.csv"
+            },
+            "validation": {
+                "original_rows": 16121,
+                "binary_rows": 9531,
+                "excluded_sideways_rows": 6590,
+                "class_distribution_percent": {
+                    "Upward": 55.87,
+                    "Downward": 44.13
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/validation_10d.csv"
+            },
+            "test": {
+                "original_rows": 16660,
+                "binary_rows": 10191,
+                "excluded_sideways_rows": 6469,
+                "class_distribution_percent": {
+                    "Upward": 53.26,
+                    "Downward": 46.74
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/test_10d.csv"
+            }
+        }
+    },
+    {
+        "horizon": 20,
+        "multiplier": 0.5,
+        "splits": {
+            "train": {
+                "original_rows": 73645,
+                "binary_rows": 46135,
+                "excluded_sideways_rows": 27510,
+                "class_distribution_percent": {
+                    "Upward": 61.33,
+                    "Downward": 38.67
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/train_20d.csv"
+            },
+            "validation": {
+                "original_rows": 15582,
+                "binary_rows": 8991,
+                "excluded_sideways_rows": 6591,
+                "class_distribution_percent": {
+                    "Upward": 58.81,
+                    "Downward": 41.19
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/validation_20d.csv"
+            },
+            "test": {
+                "original_rows": 16562,
+                "binary_rows": 10465,
+                "excluded_sideways_rows": 6097,
+                "class_distribution_percent": {
+                    "Upward": 54.66,
+                    "Downward": 45.34
+                },
+                "output_file": "/home/prasanthi/MultiAgentStockResearch/backend/ml_pipeline/data/processed/binary_direction_experiment/test_20d.csv"
+            }
+        }
+    }
+]

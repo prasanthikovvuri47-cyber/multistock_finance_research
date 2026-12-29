@@ -1,0 +1,22 @@
+{
+    "model": "CatBoost_Stage1_Movement",
+    "threshold": 0.5,
+    "validation_observations": 16415,
+    "accuracy": 0.563874505025891,
+    "baseline_accuracy": 0.5843435881815413,
+    "macro_f1": 0.5603293052548513,
+    "baseline_macro_f1": 0.3688237782135579,
+    "balanced_accuracy": 0.564798635569702,
+    "baseline_balanced_accuracy": 0.5,
+    "confusion_matrix": [
+        [
+            3891,
+            2932
+        ],
+        [
+            4227,
+            5365
+        ]
+    ],
+    "best_iteration": 348
+}

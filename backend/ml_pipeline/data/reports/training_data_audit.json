@@ -1,0 +1,53 @@
+{
+    "5": {
+        "rows": 108484,
+        "features": 28,
+        "missing_feature_values": 0,
+        "infinite_feature_values": 0,
+        "duplicate_date_symbol_pairs": 0,
+        "invalid_horizon_rows": 0,
+        "unexpected_targets": [],
+        "class_counts": {
+            "Upward": 44647,
+            "Downward": 37684,
+            "Sideways": 26153
+        },
+        "first_date": "2017-10-13",
+        "last_date": "2026-12-17",
+        "status": "PASSED"
+    },
+    "10": {
+        "rows": 108239,
+        "features": 28,
+        "missing_feature_values": 0,
+        "infinite_feature_values": 0,
+        "duplicate_date_symbol_pairs": 0,
+        "invalid_horizon_rows": 0,
+        "unexpected_targets": [],
+        "class_counts": {
+            "Upward": 50161,
+            "Downward": 40413,
+            "Sideways": 17665
+        },
+        "first_date": "2017-10-13",
+        "last_date": "2026-12-10",
+        "status": "PASSED"
+    },
+    "20": {
+        "rows": 107749,
+        "features": 28,
+        "missing_feature_values": 0,
+        "infinite_feature_values": 0,
+        "duplicate_date_symbol_pairs": 0,
+        "invalid_horizon_rows": 0,
+        "unexpected_targets": [],
+        "class_counts": {
+            "Upward": 54958,
+            "Downward": 40905,
+            "Sideways": 11886
+        },
+        "first_date": "2017-10-13",
+        "last_date": "2026-11-26",
+        "status": "PASSED"
+    }
+}

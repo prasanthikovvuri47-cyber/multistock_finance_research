@@ -1,0 +1,7 @@
+Horizon,Experiment,Model,Features,Test Accuracy,Balanced Accuracy,Macro F1,Weighted F1
+5,volatility_only,XGBoost,28,0.3923,0.3836,0.3835,0.3948
+5,market_relative,XGBoost,37,0.3941,0.3846,0.3846,0.3963
+10,volatility_only,XGBoost,28,0.3838,0.3791,0.3796,0.3863
+10,market_relative,XGBoost,37,0.384,0.3802,0.3805,0.3866
+20,volatility_only,LightGBM,28,0.3537,0.3475,0.3456,0.3518
+20,market_relative,LightGBM,37,0.3549,0.3482,0.3459,0.3525
