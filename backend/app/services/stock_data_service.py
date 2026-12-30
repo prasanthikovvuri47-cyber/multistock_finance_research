@@ -567,12 +567,14 @@ def get_company_profile(symbol: str) -> dict:
     try:
         stock = yf.Ticker(symbol)
 
-        profile = stock.get_info()
+        profile = {}
+        try:
+            profile = stock.get_info() or {}
+        except Exception:
+            profile = {}
 
-        if not profile:
-            raise ValueError(
-                f"No company profile found for {symbol}"
-            )
+        if not isinstance(profile, dict):
+            profile = {}
 
         fields = [
             "longName",
@@ -584,6 +586,7 @@ def get_company_profile(symbol: str) -> dict:
             "website",
             "longBusinessSummary",
             "currency",
+            "financialCurrency",
             "marketCap",
             "fullTimeEmployees",
             "exchange"
@@ -593,6 +596,58 @@ def get_company_profile(symbol: str) -> dict:
             key: profile.get(key)
             for key in fields
         }
+
+        # Fallback to Yahoo Search when get_info() is blocked or partial
+        # (common on cloud hosts such as Render).
+        if not (
+            result.get("longName")
+            and result.get("sector")
+            and result.get("industry")
+        ):
+            try:
+                search = yf.Search(symbol, max_results=5)
+                quotes = getattr(search, "quotes", []) or []
+                match = next(
+                    (
+                        q for q in quotes
+                        if str(q.get("symbol", "")).upper() == symbol
+                    ),
+                    None
+                )
+                if match:
+                    result["longName"] = result.get("longName") or match.get("longname") or match.get("shortname")
+                    result["shortName"] = result.get("shortName") or match.get("shortname")
+                    result["symbol"] = result.get("symbol") or match.get("symbol")
+                    result["sector"] = result.get("sector") or match.get("sector")
+                    result["industry"] = result.get("industry") or match.get("industry")
+                    result["exchange"] = result.get("exchange") or match.get("exchange")
+            except Exception:
+                pass
+
+        # Fallback to fast_info for market cap and currency when missing.
+        if result.get("marketCap") is None or not result.get("currency"):
+            try:
+                fast_info = stock.fast_info
+                if fast_info is not None:
+                    if result.get("marketCap") is None:
+                        result["marketCap"] = fast_info.get("marketCap")
+                    if not result.get("currency"):
+                        result["currency"] = fast_info.get("currency")
+            except Exception:
+                pass
+
+        has_any_data = any(
+            result.get(k) not in (None, "")
+            for k in fields
+            if k != "symbol"
+        )
+        if not has_any_data:
+            raise ValueError(
+                f"No company profile found for {symbol}"
+            )
+
+        if not result.get("symbol"):
+            result["symbol"] = symbol
 
         result["metadata"] = {
             "source": DATA_SOURCE,

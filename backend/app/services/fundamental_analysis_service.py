@@ -333,20 +333,126 @@ def analyze_financial_stability(balance_sheet):
     }
 
 
-def calculate_valuation_ratios(symbol):
-    """Retrieve valuation ratios and EPS; unavailable values remain null."""
+def _enrich_profile_fallback(symbol, profile):
+    """Fill missing sector/industry only from known mapped peers or Yahoo Search."""
+    result = dict(profile) if isinstance(profile, dict) else {}
+    upper_symbol = str(symbol or "").upper().strip()
+
+    if not (result.get("longName") and result.get("sector") and result.get("industry")):
+        try:
+            search = yf.Search(upper_symbol, max_results=5)
+            quotes = getattr(search, "quotes", []) or []
+            match = next(
+                (q for q in quotes if str(q.get("symbol", "")).upper() == upper_symbol),
+                None,
+            )
+            if match:
+                result["longName"] = result.get("longName") or match.get("longname") or match.get("shortname")
+                result["shortName"] = result.get("shortName") or match.get("shortname")
+                result["sector"] = result.get("sector") or match.get("sector")
+                result["industry"] = result.get("industry") or match.get("industry")
+                result["exchange"] = result.get("exchange") or match.get("exchange")
+        except Exception:
+            pass
+
+    if not result.get("industry"):
+        it_map = INDUSTRY_PEER_MAP.get("information technology services", {})
+        mapped_symbols = {s.upper() for syms in it_map.values() for s in syms}
+        if upper_symbol in mapped_symbols:
+            result["industry"] = "Information Technology Services"
+            result["sector"] = result.get("sector") or "Technology"
+
+    return result
+
+
+def calculate_valuation_ratios(
+    symbol,
+    income_statement=None,
+    balance_sheet=None,
+    profile=None,
+):
+    """Retrieve valuation ratios and EPS; compute fallbacks from real market/statement data when get_info() is incomplete."""
+    info = {}
     try:
         info = yf.Ticker(symbol).get_info() or {}
-        pe, pb, eps = safe_number(info.get("trailingPE")), safe_number(info.get("priceToBook")), safe_number(info.get("trailingEps"))
-        return {
-            "pe_ratio": round(pe, 2) if pe is not None else None,
-            "pb_ratio": round(pb, 2) if pb is not None else None,
-            "eps": round(eps, 4) if eps is not None else None,
-            "currency": info.get("currency")
-        }
     except Exception as error:
-        print(f"Valuation data unavailable for {symbol}: {error}")
-        return {"pe_ratio": None, "pb_ratio": None, "eps": None, "currency": None}
+        print(f"Valuation info unavailable for {symbol}: {error}")
+        info = {}
+
+    pe = safe_number(info.get("trailingPE"))
+    pb = safe_number(info.get("priceToBook"))
+    eps = safe_number(info.get("trailingEps"))
+    currency = info.get("currency") or (profile or {}).get("currency")
+    financial_currency = info.get("financialCurrency") or (profile or {}).get("financialCurrency")
+
+    if eps is None and income_statement is not None:
+        eps = find_financial_value(
+            income_statement,
+            ["Diluted EPS", "Basic EPS", "Diluted Earnings Per Share", "Basic Earnings Per Share"],
+        )
+
+    if pe is None or pb is None or not currency:
+        current_price = None
+        shares = None
+        market_cap = safe_number(info.get("marketCap")) or safe_number((profile or {}).get("marketCap"))
+        try:
+            ticker = yf.Ticker(symbol)
+            fast_info = ticker.fast_info
+            if fast_info is not None:
+                current_price = safe_number(fast_info.get("lastPrice"))
+                shares = safe_number(fast_info.get("shares"))
+                if market_cap is None:
+                    market_cap = safe_number(fast_info.get("marketCap"))
+                if not currency:
+                    currency = fast_info.get("currency")
+            if current_price is None:
+                hist = ticker.history(period="5d")
+                if hist is not None and not hist.empty and "Close" in hist.columns:
+                    current_price = safe_number(hist["Close"].dropna().iloc[-1])
+        except Exception as error:
+            print(f"Valuation fallback market data unavailable for {symbol}: {error}")
+
+        same_currency = (
+            not financial_currency
+            or not currency
+            or str(financial_currency).upper() == str(currency).upper()
+        )
+
+        if same_currency:
+            net_income = None
+            if income_statement is not None:
+                net_income = find_financial_value(
+                    income_statement,
+                    ["Net Income", "Net Income Common Stockholders", "Net Income From Continuing Operation Net Minority Interest"],
+                )
+
+            if eps is None and net_income is not None and shares is not None and shares > 0:
+                eps = net_income / shares
+
+            effective_mcap = market_cap
+            if effective_mcap is None and current_price is not None and shares is not None:
+                effective_mcap = current_price * shares
+
+            if pe is None:
+                if current_price is not None and current_price > 0 and eps is not None and eps > 0:
+                    pe = current_price / eps
+                elif effective_mcap is not None and effective_mcap > 0 and net_income is not None and net_income > 0:
+                    pe = effective_mcap / net_income
+
+            if pb is None and balance_sheet is not None:
+                equity = find_financial_value(
+                    balance_sheet,
+                    ["Stockholders Equity", "Total Stockholder Equity", "Total Equity Gross Minority Interest"],
+                )
+                if effective_mcap is not None and effective_mcap > 0 and equity is not None and equity > 0:
+                    pb = effective_mcap / equity
+
+    return {
+        "pe_ratio": round(pe, 2) if pe is not None else None,
+        "pb_ratio": round(pb, 2) if pb is not None else None,
+        "eps": round(eps, 4) if eps is not None else None,
+        "currency": currency,
+    }
 
 
 def analyze_cash_flow(cash_flow, income_statement=None):
@@ -372,7 +478,7 @@ def analyze_cash_flow(cash_flow, income_statement=None):
     }
 
 
-def get_company_metrics(symbol):
+def get_company_metrics(symbol, profile=None):
     statements = get_financial_statements(symbol)
     income_statement = statements.get("income_statement")
     balance_sheet = statements.get("balance_sheet")
@@ -380,7 +486,12 @@ def get_company_metrics(symbol):
     profitability = analyze_profitability(income_statement, balance_sheet)
     stability = analyze_financial_stability(balance_sheet)
     growth = analyze_revenue_and_earnings(income_statement)
-    valuation = calculate_valuation_ratios(symbol)
+    valuation = calculate_valuation_ratios(
+        symbol,
+        income_statement=income_statement,
+        balance_sheet=balance_sheet,
+        profile=profile,
+    )
     cash_flow_analysis = analyze_cash_flow(cash_flow, income_statement)
     return {
         "revenue": growth["latest_revenue"],
@@ -577,7 +688,11 @@ def analyze_peer_comparison(symbol, profile, company_metrics):
 
         try:
 
-            peer_profile = get_company_profile(peer_symbol)
+            try:
+                peer_profile = get_company_profile(peer_symbol)
+            except Exception:
+                peer_profile = {}
+            peer_profile = _enrich_profile_fallback(peer_symbol, peer_profile)
 
             peer_industry = peer_profile.get("industry")
 
@@ -593,7 +708,7 @@ def analyze_peer_comparison(symbol, profile, company_metrics):
 
                 continue
 
-            peer_metrics = get_company_metrics(peer_symbol)
+            peer_metrics = get_company_metrics(peer_symbol, profile=peer_profile)
 
             if not any(
                 is_valid_number(peer_metrics.get(metric))
@@ -947,7 +1062,11 @@ def run_fundamental_analysis(symbol):
     symbol = validate_symbol(symbol)
     retrieved_at = datetime.now(timezone.utc).isoformat()
     statements = get_financial_statements(symbol)
-    profile = get_company_profile(symbol)
+    try:
+        profile = get_company_profile(symbol)
+    except Exception:
+        profile = {}
+    profile = _enrich_profile_fallback(symbol, profile)
     income_statement = statements.get("income_statement")
     balance_sheet = statements.get("balance_sheet")
     cash_flow = statements.get("cash_flow")
@@ -956,7 +1075,12 @@ def run_fundamental_analysis(symbol):
     profitability = analyze_profitability(income_statement, balance_sheet)
     financial_stability = analyze_financial_stability(balance_sheet)
     cash_flow_analysis = analyze_cash_flow(cash_flow, income_statement)
-    valuation = calculate_valuation_ratios(symbol)
+    valuation = calculate_valuation_ratios(
+        symbol,
+        income_statement=income_statement,
+        balance_sheet=balance_sheet,
+        profile=profile,
+    )
     company_metrics = {
         "revenue": revenue_earnings["latest_revenue"],
         "revenue_growth_percent": revenue_earnings["revenue_growth_percent"],
