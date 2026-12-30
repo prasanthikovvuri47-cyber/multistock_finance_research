@@ -1,0 +1,19 @@
+{
+    "model_name": "Random Forest",
+    "features": [
+        "profit_margin",
+        "ROA",
+        "pbt_margin",
+        "cfo_margin"
+    ],
+    "target": "Future_Category",
+    "training_period": "2009-2021",
+    "testing_period": "2022-2025",
+    "accuracy": 0.7813190280845692,
+    "macro_f1": 0.6717786416625326,
+    "classes": [
+        "Average",
+        "Strong",
+        "Weak"
+    ]
+}

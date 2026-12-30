@@ -50,6 +50,8 @@ backend/ml_pipeline/data/processed/
 backend/ml_pipeline/data/raw/
 *.joblib
 !backend/models/technical/technical_random_forest.joblib
+!backend/models/fundamental/production/model.joblib
+!backend/ml_pipeline/models/har_rv/har_rv_model.joblib
 *.pkl
 *.pickle
 *.h5
