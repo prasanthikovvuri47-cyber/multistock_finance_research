@@ -232,8 +232,12 @@ def analyze_revenue_and_earnings(income_statement):
     """Calculate period-over-period growth without hiding sign changes."""
     revenue_names = ["Total Revenue", "Operating Revenue", "Revenue"]
     earnings_names = ["Net Income", "Net Income Common Stockholders", "Net Income From Continuing Operation Net Minority Interest"]
+    eps_names = ["Diluted EPS", "Basic EPS", "Diluted Earnings Per Share", "Basic Earnings Per Share"]
     revenue_history = get_historical_values(income_statement, revenue_names)
     earnings_history = get_historical_values(income_statement, earnings_names)
+    latest_revenue = revenue_history[0]["value"] if revenue_history else None
+    latest_net_income = earnings_history[0]["value"] if earnings_history else None
+    eps = find_financial_value(income_statement, eps_names)
     revenue_growth = None
     earnings_growth = None
     earnings_growth_status = "insufficient_history"
@@ -258,6 +262,9 @@ def analyze_revenue_and_earnings(income_statement):
             earnings_growth_status = "calculated"
 
     return {
+        "latest_revenue": latest_revenue,
+        "latest_net_income": latest_net_income,
+        "eps": eps,
         "revenue_history": revenue_history,
         "earnings_history": earnings_history,
         "revenue_growth_percent": revenue_growth,
@@ -380,7 +387,7 @@ def get_company_metrics(symbol):
         "revenue_growth_percent": growth["revenue_growth_percent"],
         "net_profit": growth["latest_net_income"],
         "profit_margin_percent": profitability["profit_margin_percent"],
-        "eps": growth["eps"],
+        "eps": growth["eps"] if growth["eps"] is not None else valuation.get("eps"),
         "return_on_equity_percent": profitability["return_on_equity_percent"],
         "return_on_assets_percent": profitability["return_on_assets_percent"],
         "debt_to_equity_ratio": stability["debt_to_equity_ratio"],
@@ -955,7 +962,7 @@ def run_fundamental_analysis(symbol):
         "revenue_growth_percent": revenue_earnings["revenue_growth_percent"],
         "net_profit": revenue_earnings["latest_net_income"],
         "profit_margin_percent": profitability["profit_margin_percent"],
-        "eps": revenue_earnings["eps"],
+        "eps": revenue_earnings["eps"] if revenue_earnings["eps"] is not None else valuation.get("eps"),
         "return_on_equity_percent": profitability["return_on_equity_percent"],
         "return_on_assets_percent": profitability["return_on_assets_percent"],
         "debt_to_equity_ratio": financial_stability["debt_to_equity_ratio"],

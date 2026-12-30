@@ -493,6 +493,14 @@ function StockDetails() {
     return `${Number(value).toFixed(2)}%`
   }
 
+  const formatRatio = (value) => {
+    if (value === null || value === undefined || !Number.isFinite(Number(value))) {
+      return 'N/A'
+    }
+
+    return Number(value).toFixed(2)
+  }
+
   const chartData = useMemo(
     () =>
       historicalData.map((item) => ({
@@ -1391,7 +1399,10 @@ function StockDetails() {
                   },
                   {
                     label: 'Debt-to-Equity',
-                    value: formatPercent(fundamentalAnalysis.financial_stability?.debt_to_equity_percent),
+                    value: formatRatio(
+                      fundamentalAnalysis.financial_stability?.debt_to_equity_ratio ??
+                      fundamentalAnalysis.financial_stability?.debt_to_equity_percent
+                    ),
                   },
                   {
                     label: 'P/E Ratio',
@@ -1579,7 +1590,12 @@ function StockDetails() {
                               <td className="p-3 text-right">{company.metrics?.eps ?? 'N/A'}</td>
                               <td className="p-3 text-right">{formatPercent(company.metrics?.return_on_equity_percent)}</td>
                               <td className="p-3 text-right">{formatPercent(company.metrics?.return_on_assets_percent)}</td>
-                              <td className="p-3 text-right">{formatPercent(company.metrics?.debt_to_equity_percent)}</td>
+                              <td className="p-3 text-right">
+                                {formatRatio(
+                                  company.metrics?.debt_to_equity_ratio ??
+                                  company.metrics?.debt_to_equity_percent
+                                )}
+                              </td>
                               <td className="p-3 text-right">{company.metrics?.pe_ratio ?? 'N/A'}</td>
                               <td className="p-3 text-right">{company.metrics?.pb_ratio ?? 'N/A'}</td>
                               <td className="p-3 text-right">{company.metrics?.operating_cash_flow != null ? formatFinancialValue(company.metrics.operating_cash_flow) : 'N/A'}</td>
@@ -1597,7 +1613,12 @@ function StockDetails() {
                               <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.eps ?? 'N/A'}</td>
                               <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.return_on_equity_percent)}</td>
                               <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.return_on_assets_percent)}</td>
-                              <td className="p-3 text-right">{formatPercent(fundamentalAnalysis.peer_comparison.peer_average_metrics.debt_to_equity_percent)}</td>
+                              <td className="p-3 text-right">
+                                {formatRatio(
+                                  fundamentalAnalysis.peer_comparison.peer_average_metrics.debt_to_equity_ratio ??
+                                  fundamentalAnalysis.peer_comparison.peer_average_metrics.debt_to_equity_percent
+                                )}
+                              </td>
                               <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pe_ratio ?? 'N/A'}</td>
                               <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.pb_ratio ?? 'N/A'}</td>
                               <td className="p-3 text-right">{fundamentalAnalysis.peer_comparison.peer_average_metrics.operating_cash_flow != null ? formatFinancialValue(fundamentalAnalysis.peer_comparison.peer_average_metrics.operating_cash_flow) : 'N/A'}</td>
@@ -1970,7 +1991,11 @@ function StockDetails() {
                       {metric('Earnings Growth', fundamental.revenue_earnings?.earnings_growth_percent == null ? 'N/A' : `${fundamental.revenue_earnings.earnings_growth_percent}%`)}
                       {metric('Profit Margin', fundamental.profitability?.profit_margin_percent == null ? 'N/A' : `${fundamental.profitability.profit_margin_percent}%`)}
                       {metric('Return on Equity', fundamental.profitability?.return_on_equity_percent == null ? 'N/A' : `${fundamental.profitability.return_on_equity_percent}%`)}
-                      {metric('Debt to Equity', fundamental.financial_stability?.debt_to_equity_percent)}
+                      {metric(
+                        'Debt to Equity',
+                        fundamental.financial_stability?.debt_to_equity_ratio ??
+                        fundamental.financial_stability?.debt_to_equity_percent
+                      )}
                       {metric('P/E Ratio', fundamental.valuation?.pe_ratio)}
                       {metric('P/B Ratio', fundamental.valuation?.pb_ratio)}
                       {metric('Net Income', fundamental.profitability?.net_income == null ? 'N/A' : formatFinancialValue(fundamental.profitability.net_income))}
